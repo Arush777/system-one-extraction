@@ -1,7 +1,9 @@
 # STATUS.md (maintained by Claude; everyone reads it)
 
 > [!IMPORTANT]
-> **3:30 PM IST SUNDAY (13 DEC) REMINDER:** Mix the 130 held-out practice records (`data/practice/*.jsonl`, `--allow-practice`) into our proven winning recipe (Leaf-Weighted SFT + Micro-Drills + Goldilocks GRPO) for the final submission run — while keeping our previous best model on the leaderboard as backup!
+> **3:30 PM IST SUNDAY (13 DEC) REMINDER:** Mix the 130 held-out practice records (`data/practice/*.jsonl`, `--allow-practice`) into our proven winning recipe (Leaf-Weighted SFT + Online GDPO/Dr. GRPO + WiSE-FT Base Anchor) for the final submission run — while keeping our previous best model on the leaderboard as backup!
+>
+> **HARD INVARIANT (SINGLE-WEIGHT ONLY):** Every reported score MUST come from **ONE single merged standalone ≤9.00B checkpoint** (`model.safetensors` loaded natively by stock vLLM across all 3 modalities — zero runtime ensembling, zero routing, zero multi-adapter switching, zero cherry-picking modality scores across different models).
 
 _Last updated: 13 Dec 2026, 01:36 IST._
 
