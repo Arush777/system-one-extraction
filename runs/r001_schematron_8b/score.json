@@ -1,0 +1,71 @@
+{
+  "run": "r001_schematron_8b",
+  "modalities": {
+    "text": {
+      "leaf_value_em": 0.5013,
+      "value_token_f1": 0.5013,
+      "schema_compliance": 0.9359,
+      "hier_path_recall": 0.9359,
+      "path_set_f1": 0.9359,
+      "type_precision": 0.8282,
+      "strict_json_em": 0.0,
+      "latency": {
+        "n": 30,
+        "api_errors": 0,
+        "batch_total_s": 3.07,
+        "mean_s": 0.102,
+        "single_req_s": 0.588,
+        "mean_out_tok": 126.5,
+        "max_out_tok": 151,
+        "over_5s": 0
+      }
+    },
+    "audio": {
+      "leaf_value_em": 0.2895,
+      "value_token_f1": 0.3788,
+      "schema_compliance": 0.9,
+      "hier_path_recall": 0.8763,
+      "path_set_f1": 0.8331,
+      "type_precision": 0.8406,
+      "strict_json_em": 0.0,
+      "latency": {
+        "n": 30,
+        "api_errors": 0,
+        "batch_total_s": 20.65,
+        "mean_s": 0.688,
+        "single_req_s": 0.461,
+        "mean_out_tok": 339.4,
+        "max_out_tok": 2048,
+        "over_5s": 0
+      }
+    },
+    "image": {
+      "leaf_value_em": 0.3711,
+      "value_token_f1": 0.3995,
+      "schema_compliance": 0.9701,
+      "hier_path_recall": 0.9595,
+      "path_set_f1": 0.953,
+      "type_precision": 0.6779,
+      "strict_json_em": 0.0,
+      "latency": {
+        "n": 70,
+        "api_errors": 0,
+        "batch_total_s": 9.61,
+        "mean_s": 0.137,
+        "single_req_s": 0.646,
+        "mean_out_tok": 155.2,
+        "max_out_tok": 192,
+        "over_5s": 0
+      }
+    }
+  },
+  "aggregate_sob_weighted": {
+    "leaf_value_em": 0.4905,
+    "value_token_f1": 0.4939,
+    "schema_compliance": 0.9365,
+    "hier_path_recall": 0.9355,
+    "path_set_f1": 0.9341,
+    "type_precision": 0.822
+  },
+  "value_accuracy_unweighted_mean": 0.3873
+}

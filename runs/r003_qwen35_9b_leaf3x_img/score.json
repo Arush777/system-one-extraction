@@ -1,0 +1,79 @@
+{
+  "run": "r003_qwen35_9b_leaf3x_img",
+  "modalities": {
+    "text": {
+      "leaf_value_em": 0.8923,
+      "value_token_f1": 0.8936,
+      "schema_compliance": 1.0,
+      "hier_path_recall": 1.0,
+      "path_set_f1": 1.0,
+      "type_precision": 0.9231,
+      "strict_json_em": 0.0641,
+      "latency": {
+        "n": 30,
+        "api_errors": 0,
+        "batch_total_s": 3.61,
+        "mean_s": 0.12,
+        "single_req_s": 0.631,
+        "mean_out_tok": 110.8,
+        "max_out_tok": 141,
+        "over_5s": 0
+      }
+    },
+    "audio": {
+      "leaf_value_em": 0.4103,
+      "value_token_f1": 0.4775,
+      "schema_compliance": 0.8667,
+      "hier_path_recall": 0.7908,
+      "path_set_f1": 0.813,
+      "type_precision": 0.8571,
+      "strict_json_em": 0.0333,
+      "latency": {
+        "n": 30,
+        "api_errors": 0,
+        "batch_total_s": 20.76,
+        "mean_s": 0.692,
+        "single_req_s": 0.555,
+        "mean_out_tok": 189.1,
+        "max_out_tok": 2048,
+        "over_5s": 0
+      }
+    },
+    "image": {
+      "leaf_value_em": 0.6166,
+      "value_token_f1": 0.6549,
+      "schema_compliance": 0.9701,
+      "hier_path_recall": 0.9595,
+      "path_set_f1": 0.954,
+      "type_precision": 0.8875,
+      "strict_json_em": 0.0547,
+      "latency": {
+        "n": 70,
+        "api_errors": 0,
+        "batch_total_s": 12.41,
+        "mean_s": 0.177,
+        "single_req_s": 0.852,
+        "mean_out_tok": 158.6,
+        "max_out_tok": 209,
+        "over_5s": 0
+      }
+    }
+  },
+  "aggregate_challenge_weighted": {
+    "leaf_value_em": 0.6243,
+    "value_token_f1": 0.6618,
+    "schema_compliance": 0.9572,
+    "hier_path_recall": 0.9371,
+    "path_set_f1": 0.9372,
+    "type_precision": 0.8879
+  },
+  "aggregate_sob_weighted": {
+    "leaf_value_em": 0.8686,
+    "value_token_f1": 0.8731,
+    "schema_compliance": 0.9954,
+    "hier_path_recall": 0.9931,
+    "path_set_f1": 0.9934,
+    "type_precision": 0.92
+  },
+  "value_accuracy_unweighted_mean": 0.6397
+}

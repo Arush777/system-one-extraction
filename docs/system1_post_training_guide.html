@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>System 1 Post-Training & Decision Model Playbook — Lossfunk SOB Challenge</title>
+<style>
+  :root {
+    --bg: #FAF8F5;
+    --surface: #FFFFFF;
+    --surface-soft: #F4F1EA;
+    --ink: #1A1816;
+    --ink-muted: #57534E;
+    --ink-light: #78716C;
+    --border: #E5E0D6;
+    --accent: #C85A32;
+    --accent-soft: #FDF1EC;
+    --teal: #0F766E;
+    --teal-soft: #EDF8F6;
+    --indigo: #4338CA;
+    --indigo-soft: #EEF2FF;
+    --amber: #B45309;
+    --amber-soft: #FEF7E6;
+    --red: #B91C1C;
+    --red-soft: #FEF2F2;
+    --green: #15803D;
+    --green-soft: #ECFDF5;
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    --radius: 12px;
+    --shadow: 0 2px 10px rgba(26, 24, 22, 0.04), 0 1px 2px rgba(26, 24, 22, 0.05);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.65;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Progress bar */
+  #progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--teal));
+    z-index: 1000;
+    transition: width 0.08s linear;
+  }
+
+  /* Sticky Top Nav */
+  nav.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(250, 248, 245, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .nav-links {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* Main Container */
+  main {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+
+  /* Hero */
+  .hero {
+    padding-bottom: 36px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+  .kicker {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(32px, 5vw, 46px);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    margin: 0 0 18px;
+    font-weight: 700;
+  }
+  .subtitle {
+    font-size: 18px;
+    color: var(--ink-muted);
+    max-width: 740px;
+    margin: 0 0 26px;
+  }
+  .meta-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .meta-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .meta-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-light);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .meta-val {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* Headings & Prose */
+  section { margin-bottom: 64px; scroll-margin-top: 72px; }
+  h2 {
+    font-family: var(--serif);
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sec-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  h3 {
+    font-family: var(--serif);
+    font-size: 20px;
+    margin: 28px 0 10px;
+    letter-spacing: -0.01em;
+  }
+  p { margin: 0 0 16px; color: var(--ink); }
+
+  /* 3-Beat Pedagogy Blocks */
+  .analogy-box {
+    background: var(--amber-soft);
+    border-left: 3.5px solid var(--amber);
+    border-radius: 0 10px 10px 0;
+    padding: 15px 18px;
+    margin: 18px 0 22px;
+  }
+  .analogy-box .tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--amber);
+    margin-bottom: 4px;
+    display: block;
+  }
+  .tradeoff-box {
+    background: var(--indigo-soft);
+    border-left: 3.5px solid var(--indigo);
+    border-radius: 0 10px 10px 0;
+    padding: 15px 18px;
+    margin: 18px 0 22px;
+  }
+  .tradeoff-box .tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--indigo);
+    margin-bottom: 4px;
+    display: block;
+  }
+  .warn-box {
+    background: var(--red-soft);
+    border-left: 3.5px solid var(--red);
+    border-radius: 0 10px 10px 0;
+    padding: 15px 18px;
+    margin: 18px 0 22px;
+  }
+  .warn-box .tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--red);
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  /* Figures & Cards */
+  .figure-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin: 22px 0 26px;
+    box-shadow: var(--shadow);
+  }
+  .figure-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .figure-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .figure-caption {
+    font-size: 13px;
+    color: var(--ink-light);
+    margin-top: 12px;
+    line-height: 1.5;
+  }
+
+  /* Grid Cards */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .card h4 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); }
+  .pill-accent { background: var(--accent-soft); color: var(--accent); }
+  .pill-indigo { background: var(--indigo-soft); color: var(--indigo); }
+  .pill-green { background: var(--green-soft); color: var(--green); }
+  .pill-red { background: var(--red-soft); color: var(--red); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 18px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 11px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-soft);
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+  }
+  tr:last-child td { border-bottom: none; }
+
+  /* Code & Math */
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--surface-soft);
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: var(--ink);
+  }
+  pre {
+    background: #1E1C1A;
+    color: #F5F2EB;
+    padding: 18px 20px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 16px 0;
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  .math-box {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-family: var(--mono);
+    font-size: 14px;
+    overflow-x: auto;
+    margin: 14px 0;
+    line-height: 1.7;
+  }
+  .diff-add {
+    background: #DCFCE7;
+    color: #166534;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .diff-del {
+    background: #FEE2E2;
+    color: #991B1B;
+    padding: 2px 5px;
+    border-radius: 4px;
+    text-decoration: line-through;
+  }
+
+  /* Interactive Controls */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink-muted);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--ink); }
+  .tab-btn.active {
+    background: var(--ink);
+    color: #FFFFFF;
+    border-color: var(--ink);
+  }
+  .tab-btn.recommended.active {
+    background: var(--teal);
+    border-color: var(--teal);
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: var(--surface-soft);
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+  .slider-row input[type="range"] {
+    flex: 1;
+    min-width: 180px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* Playground Styles */
+  .preset-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .preset-btn {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .preset-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .cand-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .cand-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .cand-card label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 6px;
+  }
+  .cand-card select {
+    width: 100%;
+    padding: 7px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .len-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-muted);
+    gap: 8px;
+  }
+  .len-row input[type="range"] { width: 100px; accent-color: var(--teal); }
+
+  .bar-track {
+    position: relative;
+    height: 16px;
+    background: var(--surface-soft);
+    border-radius: 999px;
+    overflow: hidden;
+    min-width: 110px;
+  }
+  .bar-mid {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1.5px;
+    background: #A8A29E;
+  }
+  .bar-fill {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    border-radius: 999px;
+    transition: all 0.2s ease;
+  }
+  .status-banner {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* Collapsible Papers */
+  .paper-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .paper-item summary {
+    padding: 14px 18px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14.5px;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .paper-item summary::-webkit-details-marker { display: none; }
+  .paper-item summary:hover { background: var(--surface-soft); }
+  .paper-body {
+    padding: 0 18px 16px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+
+  /* Checklist */
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .check-item:hover { background: var(--surface-soft); }
+  .check-item input[type="checkbox"] {
+    margin-top: 4px;
+    width: 17px;
+    height: 17px;
+    accent-color: var(--teal);
+    cursor: pointer;
+  }
+  .check-item.done { opacity: 0.62; }
+  .check-item.done .check-text { text-decoration: line-through; }
+
+  svg { max-width: 100%; height: auto; display: block; }
+  footer {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    margin-top: 48px;
+    font-size: 13px;
+    color: var(--ink-light);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>
+</head>
+<body>
+<div id="progress-bar"></div>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top"><span class="brand-dot"></span> System 1 Playbook</a>
+    <div class="nav-links">
+      <a href="#paradigms">1. Paradigms</a>
+      <a href="#decision-models">2. Jev, Laya & RLCD</a>
+      <a href="#extraction-traps">3. Extraction Traps</a>
+      <a href="#post-training">4. SFT & RLVR Stack</a>
+      <a href="#playground">Interactive Lab</a>
+      <a href="#architecture">5. DeltaNet & Blackwell</a>
+      <a href="#papers">6. Papers</a>
+      <a href="#checklist">Checklist</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+  <!-- HERO -->
+  <header class="hero">
+    <div class="kicker">Lossfunk Bengaluru · System One Extraction Challenge · 13 Dec 2026</div>
+    <h1>System 1 Post-Training &amp; Decision Model Playbook</h1>
+    <p class="subtitle">
+      A first-principles, interactive engineering guide connecting late-2026 System 1 decision models
+      (<strong>Jev</strong>, <strong>Laya</strong>, <strong>Interfaze-1</strong>), critic-free RLVR
+      (<strong>Dr. GRPO</strong>, <strong>DAPO</strong>, <strong>GSPO</strong>), and <strong>Qwen3.5 Gated DeltaNet</strong>
+      straight to tomorrow's &le;9B SOB winning recipe.
+    </p>
+    <div class="meta-strip">
+      <div class="meta-card">
+        <div class="meta-label">Target Regime</div>
+        <div class="meta-val">&le;9B · Single Pass · temp=0</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label">Scoring Formula</div>
+        <div class="meta-val">90% leaf_value_em + 10% Speed</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label">Hardening Gate</div>
+        <div class="meta-val">Any Schema Slip = 0.0 Total</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label">Eval Hardware</div>
+        <div class="meta-val">1x RTX PRO 6000 Blackwell (96GB)</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION 1 -->
+  <section id="paradigms">
+    <h2><span class="sec-num">01</span> The 3 Paradigms of Modern AI</h2>
+
+    <div class="analogy-box">
+      <span class="tag">First-Principles Intuition</span>
+      Imagine hiring someone to process 1,000 invoices. You wouldn't hire a philosopher to write a 3-page essay debating every number (<strong>System 2</strong>), nor could a nightclub bouncer who only clicks Yes/No buttons type out 50 line items (<strong>System 1 Decision Model</strong>) — you want a trained accountant who glances once and fills the exact spreadsheet cells cleanly on the first try (<strong>System 1 Extraction</strong>).
+    </div>
+
+    <div class="figure-card">
+      <div class="figure-header">
+        <span class="figure-title">Figure 1 · Architecture, Output Space &amp; Latency Across the 3 Paradigms</span>
+        <span class="pill pill-accent">Our Target: Middle Lane</span>
+      </div>
+      <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three paradigms of modern AI">
+        <!-- Input Box -->
+        <rect x="12" y="96" width="150" height="108" rx="12" fill="#F4F1EA" stroke="#D6D0C4" stroke-width="1.5"/>
+        <text x="87" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#1A1816">Unstructured Input</text>
+        <text x="87" y="149" text-anchor="middle" font-size="11.5" fill="#57534E">Emails · OCR GST</text>
+        <text x="87" y="166" text-anchor="middle" font-size="11.5" fill="#57534E">50-row Tables · ASR</text>
+        <text x="87" y="183" text-anchor="middle" font-size="11.5" fill="#57534E">15K Transcripts</text>
+
+        <!-- Connectors -->
+        <path d="M162 150 C 200 150, 195 54, 232 54" fill="none" stroke="#A8A29E" stroke-width="1.8"/>
+        <path d="M162 150 L 232 150" fill="none" stroke="#C85A32" stroke-width="2.5"/>
+        <path d="M162 150 C 200 150, 195 246, 232 246" fill="none" stroke="#0F766E" stroke-width="1.8"/>
+
+        <!-- Row 1: System 2 -->
+        <rect x="234" y="14" width="654" height="80" rx="12" fill="#FFFFFF" stroke="#E5E0D6" stroke-width="1.5"/>
+        <rect x="248" y="26" width="175" height="56" rx="8" fill="#F4F1EA"/>
+        <text x="335" y="49" text-anchor="middle" font-size="13" font-weight="700" fill="#1A1816">System 2 Reasoning</text>
+        <text x="335" y="68" text-anchor="middle" font-size="11" fill="#57534E">DeepSeek-R1 · o1/o3</text>
+        <text x="444" y="45" font-size="12.5" font-weight="600" fill="#1A1816">1K–16K &lt;think&gt; tokens → Final prose</text>
+        <text x="444" y="65" font-size="11.5" fill="#78716C">Great for math/coding · Way too slow for 5s cap</text>
+        <!-- Latency bar -->
+        <rect x="735" y="44" width="136" height="10" rx="5" fill="#E5E0D6"/>
+        <rect x="735" y="44" width="128" height="10" rx="5" fill="#A8A29E"/>
+        <text x="803" y="37" text-anchor="middle" font-size="11" font-weight="700" fill="#57534E">5s – 60s+</text>
+
+        <!-- Row 2: System 1 Extraction (Highlighted) -->
+        <rect x="234" y="108" width="654" height="84" rx="12" fill="#FDF1EC" stroke="#C85A32" stroke-width="2.2"/>
+        <rect x="248" y="121" width="175" height="58" rx="8" fill="#C85A32"/>
+        <text x="335" y="145" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">System 1 Extraction</text>
+        <text x="335" y="164" text-anchor="middle" font-size="11" fill="#FDE8DF">OUR TARGET (SOB)</text>
+        <text x="444" y="140" font-size="12.5" font-weight="700" fill="#1A1816">enable_thinking=False → Direct Schema JSON</text>
+        <text x="444" y="160" font-size="11.5" fill="#57534E">Open-vocab strings + exact math + calibrated nulls</text>
+        <text x="444" y="177" font-size="11" font-weight="600" fill="#C85A32">Qwen3.5-9B/4B · Schematron-8B · NuExtract-2.0</text>
+        <rect x="735" y="144" width="136" height="10" rx="5" fill="#F6D5C8"/>
+        <rect x="735" y="144" width="52" height="10" rx="5" fill="#C85A32"/>
+        <text x="803" y="137" text-anchor="middle" font-size="11" font-weight="700" fill="#C85A32">0.3s – 2.5s</text>
+
+        <!-- Row 3: System 1 Decision -->
+        <rect x="234" y="206" width="654" height="80" rx="12" fill="#EDF8F6" stroke="#0F766E" stroke-width="1.5"/>
+        <rect x="248" y="218" width="175" height="56" rx="8" fill="#0F766E"/>
+        <text x="335" y="241" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">System 1 Decision</text>
+        <text x="335" y="260" text-anchor="middle" font-size="11" fill="#CCFBF1">Jev · Laya · Lux-9B · d1</text>
+        <text x="444" y="238" font-size="12.5" font-weight="700" fill="#1A1816">Zero Text Tokens → Calibrated Typed Probs</text>
+        <text x="444" y="258" font-size="11.5" fill="#57534E">Choice / Score / Noul in 1 parallel forward pass</text>
+        <rect x="735" y="240" width="136" height="10" rx="5" fill="#CBECE7"/>
+        <rect x="735" y="240" width="16" height="10" rx="5" fill="#0F766E"/>
+        <text x="803" y="233" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E">35ms – 400ms</text>
+      </svg>
+      <div class="figure-caption">
+        <strong>Key takeaway:</strong> Tomorrow's SOB challenge lives strictly in the middle lane (System 1 Extraction). We cannot drop in Laya or Jev because SOB requires open-vocabulary JSON strings over vLLM — but we steal their calibration and verifiable-reward DNA.
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="decision-models">
+    <h2><span class="sec-num">02</span> Deep Dive: Jev, Laya, Interfaze-1 &amp; RLCD</h2>
+
+    <div class="analogy-box">
+      <span class="tag">Why Do System 1 Decision Models Even Exist?</span>
+      Using an autoregressive chat LLM to route a support ticket or check a safety policy is like hiring a novelist to write an essay just so you can grep the word "YES" — slow, costly, and chronically overconfident. Models like <strong>Jev</strong> and <strong>Laya</strong> rip out the text generator completely and output mathematically calibrated probabilities over typed questions in a single forward pass.
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h4>Jev <span class="pill pill-teal">TypeSafe AI · Sept 2026</span></h4>
+        <p style="font-size:14px; color:var(--ink-muted);">
+          Co-founded by <strong>Diogo Almeida</strong> (ex-OpenAI, co-author of InstructGPT/RLHF). Uses a non-autoregressive <strong>parallel sampler</strong> (~70–500 ms) that evaluates a <code>state</code> against maps of three typed primitives:
+        </p>
+        <ul style="font-size:13.5px; padding-left:18px; margin:0 0 10px; color:var(--ink);">
+          <li><code>Choice</code>: Pick 1 of up to 255 options + calibrated distribution.</li>
+          <li><code>Score</code>: Ordered numeric rating + continuous expectation.</li>
+          <li><code>Noul</code>: Yes/No predicate returning calibrated <em>p</em> &in; [0, 1].</li>
+        </ul>
+        <p style="font-size:13px; color:var(--ink-light); margin:0;">
+          <strong>Long-context extraction trick:</strong> <em>Candidate-then-select</em> — fast deterministic parsers propose candidate spans, and Jev scores dozens of <code>Choice</code>/<code>Noul</code> checks in parallel in 1 API call.
+        </p>
+      </div>
+
+      <div class="card">
+        <h4>Laya <span class="pill pill-green">Convai · Apache 2.0 · Sept 2026</span></h4>
+        <p style="font-size:14px; color:var(--ink-muted);">
+          Open-source counterpart led by <strong>Nandakishor Mukkunnoth</strong>. Built on bidirectional transformer encoders (<strong>ModernBERT-large</strong> English, <strong>mmBERT-base</strong> 100+ languages):
+        </p>
+        <ul style="font-size:13.5px; padding-left:18px; margin:0 0 10px; color:var(--ink);">
+          <li><strong>Option-Marker Scoring:</strong> Packs state + questions + option slots into <em>one</em> bidirectional pass (~33–39 ms on GPU).</li>
+          <li><strong>Feature Caching:</strong> Reuses encoded state features across repeated queries on the same document.</li>
+          <li><strong>RLCD + Temperature Scaling:</strong> Strictly proper scoring rules + single scalar <em>T</em> post-hoc calibration (Guo et al., 2017).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h4>Interfaze-1 &amp; 1-Lite <span class="pill pill-accent">SOB Creators · arXiv:2602.04101</span></h4>
+        <p style="font-size:14px; color:var(--ink-muted); margin-bottom:8px;">
+          By <strong>Khurdula, Agarwal &amp; Khemlani (2026)</strong> — the team behind SOB itself! Uses a <strong>Mixture-of-Architectures (MoA)</strong> fusing dedicated perception specialists (OCR/layout CNNs, ASR + diarization) into a hybrid-attention decoder pre-context with line-level confidence metadata. <em>Interfaze-1-Lite</em> runs on 1x 80 GB GPU.
+        </p>
+      </div>
+
+      <div class="card">
+        <h4>Lux-9B &amp; Liquid AI d1 <span class="pill pill-indigo">2026 Ecosystem</span></h4>
+        <p style="font-size:14px; color:var(--ink-muted); margin-bottom:0;">
+          <strong>vLLM Semantic Router Decision 1.0 (Lux-9B):</strong> Apache-2.0 self-hosted decision/routing model on a single GPU.<br/><br/>
+          <strong>Liquid AI d1:</strong> Hosted multimodal (text/vision/audio) zero-output-token System 1 API billed purely on input tokens.
+        </p>
+      </div>
+    </div>
+
+    <!-- Interactive RLCD Proper Scoring Rule Explorer -->
+    <div class="figure-card">
+      <div class="figure-header">
+        <span class="figure-title">Figure 2 · Interactive RLCD Proper Scoring Rule Lab (Why Honesty Uniquely Maximizes Reward)</span>
+        <span class="pill pill-teal">Gneiting &amp; Raftery (2007)</span>
+      </div>
+      <p style="font-size:14px; color:var(--ink-muted); margin-bottom:14px;">
+        Drag the slider to set the <strong>true probability <em>q</em></strong> that a statement is true (e.g., an invoice field is present). Watch how both <strong>Expected Brier Reward</strong> <code>E[-(p - y)&sup2;]</code> and <strong>Expected Log Reward</strong> <code>E[y log p + (1-y) log(1-p)]</code> peak <em>exclusively</em> when the model reports its honest belief <strong>p* = q</strong> — and see how badly an overconfident LLM (reporting <code>p = 0.99</code>) gets punished!
+      </p>
+
+      <div class="slider-row">
+        <label for="true-q-slider" style="font-weight:700; font-size:14px;">True Probability q = <span id="q-readout" style="color:var(--accent); font-family:var(--mono);">0.70</span></label>
+        <input id="true-q-slider" type="range" min="0.10" max="0.90" step="0.05" value="0.70" />
+        <span id="overconf-readout" style="font-size:12.5px; font-family:var(--mono); color:var(--red); font-weight:600;"></span>
+      </div>
+
+      <svg id="proper-score-svg" viewBox="0 0 860 280" xmlns="http://www.w3.org/2000/svg"></svg>
+
+      <div class="figure-caption">
+        <strong>Left:</strong> Laya/Jev non-autoregressive single pass → Temperature Scaling <code>softmax(z / T)</code> → RLCD strictly proper scoring update.
+        <strong>Right:</strong> Expected reward curves vs reported probability <em>p</em>. Log score punishes confident lies toward -&infin;; Brier score has smooth bounded gradients <code>[-1, 0]</code> ideal for RL policy updates.
+      </div>
+    </div>
+
+    <div class="tradeoff-box">
+      <span class="tag">What Transfers Directly to Winning SOB Tomorrow</span>
+      <strong>1. Null Calibration = Epistemic Honesty:</strong> Outputting <code>null</code> when a field is missing scores <code>1.0</code> if GT is <code>null</code> (and only loses 1/N if wrong), whereas guessing a wrong type triggers the hardening gate (<code>0.0</code> for the whole record!). Train explicit negative/<code>null</code> rows and reward <code>null</code> precision in RLVR.<br/>
+      <strong>2. Feature Caching &rarr; vLLM Prefix Caching:</strong> Enable <code>--enable-prefix-caching</code> to reuse the shared SOB <code>SYSTEM_PROMPT</code> prefill across every request.
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="extraction-traps">
+    <h2><span class="sec-num">03</span> Why System 1 Extraction Post-Training Is Different</h2>
+
+    <div class="analogy-box">
+      <span class="tag">First-Principles Intuition</span>
+      Asking a 9B model to sum 50 rows of a bank statement with <code>enable_thinking=False</code> is like asking you to multiply two 4-digit numbers in your head while reading them aloud — with zero scratchpad, 36–48 layers of forward passes approximate totals instead of exact carries. Yet every JSON token the model emits <em>does</em> enter its causal context!
+    </div>
+
+    <!-- Interactive Easy-to-Hard JSON Visualizer -->
+    <div class="figure-card">
+      <div class="figure-header">
+        <span class="figure-title">Figure 3 · The "Easy-to-Hard" Autoregressive Key Ordering Trick (Free Implicit Scratchpad!)</span>
+        <div class="tabs" style="margin:0;">
+          <button class="tab-btn active" id="btn-e2h" onclick="setKeyOrder('e2h')">Easy-to-Hard (GOOD)</button>
+          <button class="tab-btn" id="btn-h2e" onclick="setKeyOrder('h2e')">Hard-to-Easy (BAD)</button>
+        </div>
+      </div>
+      <div id="key-order-viz"></div>
+      <div class="figure-caption">
+        JSON Schema Draft 7 treats object keys as unordered maps (<code>json.loads</code> produces identical Python dicts regardless of key order). Sorting SFT target keys <strong>identifiers/raw spans &rarr; line_items &rarr; subtotal &rarr; tax &rarr; grand_total</strong> turns the JSON itself into a zero-overhead, schema-valid scratchpad!
+      </div>
+    </div>
+
+    <div class="warn-box">
+      <span class="tag">Critical Trap: enable_thinking=False Chat-Template Parity</span>
+      Qwen3 / Qwen3.5 chat templates prepend an empty <code>&lt;think&gt;\n\n&lt;/think&gt;\n\n</code> prefix when <code>enable_thinking=False</code> is active in vLLM. If your SFT training script does not match the <em>exact</em> tokenized prefix + <code>SYSTEM_PROMPT</code> from <code>scripts/common.py</code>, token 1 at test time is out-of-distribution! Always verify the exact prompt/completion boundary on a 5-step smoke test before spending GPU dollars.
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="post-training">
+    <h2><span class="sec-num">04</span> Post-Training Stack: SFT + Critic-Free RLVR</h2>
+
+    <h3>4.1 Stage 0 &amp; Stage 1: System 2 &rarr; System 1 Distillation + LoRA Without Regret</h3>
+    <div class="analogy-box">
+      <span class="tag">First-Principles Intuition</span>
+      Just as a chess grandmaster studies an opening slowly for hours at home (System 2) so they can play the exact move in 2 seconds over the board (System 1), we run slow verified reasoning offline (Python exact math + <code>gemini-3.5-flash</code> thinking) and distill <em>only the verified compact JSON</em> into our &le;9B model (<strong>Yu et al., Meta FAIR 2024</strong>). And instead of rewriting the whole brain with FullFT — which forgets unseen layouts (<strong>Biderman et al., TMLR 2024</strong>) — we follow <strong>John Schulman &amp; Thinking Machines Lab's <em>LoRA Without Regret</em> (Sept 2025)</strong> rules to match FullFT at 67% compute.
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h4>Pillar 1 · Python Exact Math <span class="pill pill-green">100% Exact</span></h4>
+        <p style="font-size:13.5px; color:var(--ink-muted); margin:0;">Generate ground-truth GST invoices, 20–60 row bank tables, OCR typos, ASR disfluencies, and explicit <code>null</code> abstentions <em>before</em> rendering noisy text.</p>
+      </div>
+      <div class="card">
+        <h4>Pillar 2 · External HF + Gemini <span class="pill pill-accent">~93% Email Wt</span></h4>
+        <p style="font-size:13.5px; color:var(--ink-muted); margin:0;">Distill unseen layouts and multi-turn email threads from <code>gemini-3.5-flash</code> thinking mode, cross-verified by Draft-7 schema + numeric checks, then strip CoT.</p>
+      </div>
+      <div class="card">
+        <h4>LoRA Without Regret Config <span class="pill pill-indigo">Schulman 2025</span></h4>
+        <p style="font-size:13.5px; color:var(--ink-muted); margin:0;"><code>all-linear</code> (attn + MLP), <code>lr=1e-4</code> (~10x FullFT), eff batch <code>8–16</code>, SFT <code>r=32–64</code>, RL <code>r=8–16</code>, <code>use_liger_kernel=True</code>, <code>group_by_length=True</code>.</p>
+      </div>
+    </div>
+
+    <h3>4.2 Stage 2: Critic-Free RLVR — Algorithm Diff Explorer</h3>
+    <div class="analogy-box">
+      <span class="tag">Why Critic-Free?</span>
+      Classic PPO trains a second 9B neural network (the <em>Critic</em>) just to guess "how good is an average answer to this prompt?" Critic-free RLVR deletes that entire 18 GB+ network and replaces it with a simple group trick: <strong>sample K=6–8 JSON attempts for the same document and grade them against their own group mean!</strong> Together with a Python verifier (no Reward Model) and LoRA <code>disable_adapter()</code> (0 GB Reference Model), 9B RLVR fits cleanly on a single 96 GB GPU with colocated vLLM!
+    </div>
+
+    <!-- Interactive Algorithm Diff Tabs -->
+    <div class="figure-card">
+      <div class="figure-header">
+        <span class="figure-title">Figure 4 · Interactive RLVR Algorithm Diff (Click to Inspect Exact Math &amp; Bug Fixes)</span>
+        <span class="pill pill-teal">Tomorrow's Choice: Dr. GRPO + DAPO</span>
+      </div>
+      <div class="tabs" id="algo-tabs">
+        <button class="tab-btn active" onclick="showAlgo('grpo', this)">Vanilla GRPO (2024)</button>
+        <button class="tab-btn recommended" onclick="showAlgo('dr_grpo', this)">Dr. GRPO (2025) ★</button>
+        <button class="tab-btn recommended" onclick="showAlgo('dapo', this)">DAPO (2025) ★</button>
+        <button class="tab-btn" onclick="showAlgo('rloo', this)">RLOO (2024)</button>
+        <button class="tab-btn" onclick="showAlgo('gspo', this)">GSPO (Qwen 2025)</button>
+      </div>
+      <div id="algo-panel"></div>
+    </div>
+
+    <!-- SVG 3: Critic-Free RLVR Loop + VRAM Comparison -->
+    <div class="figure-card">
+      <div class="figure-header">
+        <span class="figure-title">Figure 5 · Inside One Hardened RLVR Step &amp; Single-GPU 96 GB Blackwell VRAM Budget</span>
+        <span class="pill pill-indigo">TRL GRPOTrainer + Colocated vLLM</span>
+      </div>
+      <svg viewBox="0 0 900 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Critic-Free RLVR Loop and VRAM comparison">
+        <!-- Top Loop Flow -->
+        <rect x="12" y="16" width="124" height="72" rx="10" fill="#F4F1EA" stroke="#D6D0C4" stroke-width="1.5"/>
+        <text x="74" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#1A1816">1. Hard Prompt</text>
+        <text x="74" y="64" text-anchor="middle" font-size="11" fill="#57534E">1K–4K tok docs</text>
+
+        <path d="M136 52 L 160 52" stroke="#78716C" stroke-width="2" marker-end="url(#arr)"/>
+
+        <rect x="162" y="16" width="142" height="72" rx="10" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.5"/>
+        <text x="233" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#4338CA">2. vLLM Rollouts</text>
+        <text x="233" y="64" text-anchor="middle" font-size="11" fill="#57534E">K=6–8 JSONs (t=0.7)</text>
+
+        <path d="M304 52 L 328 52" stroke="#78716C" stroke-width="2"/>
+
+        <rect x="330" y="16" width="146" height="72" rx="10" fill="#FDF1EC" stroke="#C85A32" stroke-width="1.5"/>
+        <text x="403" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#C85A32">3. SOB Verifier</text>
+        <text x="403" y="64" text-anchor="middle" font-size="11" fill="#57534E">Draft-7 + leaf_em</text>
+
+        <path d="M476 52 L 500 52" stroke="#78716C" stroke-width="2"/>
+
+        <rect x="502" y="16" width="150" height="72" rx="10" fill="#FEF7E6" stroke="#B45309" stroke-width="1.5"/>
+        <text x="577" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">4. Dynamic Gate</text>
+        <text x="577" y="64" text-anchor="middle" font-size="11" fill="#57534E">Skip all-0 / all-1</text>
+
+        <path d="M652 52 L 676 52" stroke="#78716C" stroke-width="2"/>
+
+        <rect x="678" y="16" width="208" height="72" rx="10" fill="#EDF8F6" stroke="#0F766E" stroke-width="2"/>
+        <text x="782" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">5. Dr. GRPO + Clip-Higher</text>
+        <text x="782" y="63" text-anchor="middle" font-size="11" fill="#57534E">A = r - mean · [0.80, 1.28]</text>
+
+        <!-- Feedback arc -->
+        <path d="M782 88 C 782 118, 233 118, 233 88" fill="none" stroke="#0F766E" stroke-width="1.6" stroke-dasharray="5,4"/>
+        <text x="507" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#0F766E">Sync merged LoRA weights to colocated vLLM every step</text>
+
+        <!-- Divider -->
+        <line x1="12" y1="138" x2="888" y2="138" stroke="#E5E0D6" stroke-width="1"/>
+        <text x="14" y="160" font-size="12.5" font-weight="700" fill="#1A1816">Why Critic-Free Fits on 1x RTX PRO 6000 (96 GB) — 9B Model Memory Footprint:</text>
+
+        <!-- PPO Bar -->
+        <text x="14" y="188" font-size="12" font-weight="600" fill="#57534E">Standard 4-Model PPO (FullFT)</text>
+        <rect x="220" y="175" width="140" height="22" rx="4" fill="#A8A29E"/>
+        <text x="290" y="190" text-anchor="middle" font-size="10.5" fill="#FFF" font-weight="600">Policy + Opt (~54G)</text>
+        <rect x="364" y="175" width="140" height="22" rx="4" fill="#B91C1C"/>
+        <text x="434" y="190" text-anchor="middle" font-size="10.5" fill="#FFF" font-weight="600">Critic + Opt (~54G)</text>
+        <rect x="508" y="175" width="60" height="22" rx="4" fill="#78716C"/>
+        <text x="538" y="190" text-anchor="middle" font-size="10" fill="#FFF">Ref 18G</text>
+        <rect x="572" y="175" width="60" height="22" rx="4" fill="#78716C"/>
+        <text x="602" y="190" text-anchor="middle" font-size="10" fill="#FFF">RM 18G</text>
+        <text x="642" y="190" font-size="11.5" font-weight="700" fill="#B91C1C">~144+ GB (OOM!)</text>
+
+        <!-- Critic-Free LoRA Bar -->
+        <text x="14" y="232" font-size="12" font-weight="700" fill="#0F766E">Our Critic-Free LoRA RLVR</text>
+        <rect x="220" y="219" width="84" height="22" rx="4" fill="#0F766E"/>
+        <text x="262" y="234" text-anchor="middle" font-size="10.5" fill="#FFF" font-weight="600">Base 18G</text>
+        <rect x="308" y="219" width="52" height="22" rx="4" fill="#C85A32"/>
+        <text x="334" y="234" text-anchor="middle" font-size="10" fill="#FFF" font-weight="600">LoRA 2G</text>
+        <rect x="364" y="219" width="136" height="22" rx="4" fill="#4338CA"/>
+        <text x="432" y="234" text-anchor="middle" font-size="10.5" fill="#FFF" font-weight="600">vLLM + KV (~34G)</text>
+        <rect x="504" y="219" width="110" height="22" rx="4" fill="#EDF8F6" stroke="#0F766E" stroke-dasharray="4,3"/>
+        <text x="559" y="234" text-anchor="middle" font-size="10.5" fill="#0F766E" font-weight="600">~42 GB Headroom!</text>
+        <text x="626" y="234" font-size="11.5" font-weight="700" fill="#15803D">0 GB Critic · 0 GB RM · 0 GB Ref</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE PLAYGROUND -->
+  <section id="playground">
+    <h2><span class="sec-num">LAB</span> Interactive SOB Reward &amp; Group Advantage Playground</h2>
+    <p style="color:var(--ink-muted);">
+      Toggle candidate completions in a rollout group (<code>K=4</code>) and watch live why <strong>Vanilla GRPO's two bugs</strong> (<code>1/std</code> gradient explosion + <code>1/|y_i|</code> wrong-answer length reward) break JSON training — and how <strong>Dr. GRPO + DAPO Dynamic Sampling</strong> fix them cleanly!
+    </p>
+
+    <div class="figure-card">
+      <div class="preset-row">
+        <span style="font-size:12px; font-weight:700; color:var(--ink-light); align-self:center; margin-right:4px;">Load Scenario:</span>
+        <button class="preset-btn" onclick="loadScenario('std_bug')">🔥 Tiny Typo std Explosion</button>
+        <button class="preset-btn" onclick="loadScenario('len_bug')">📈 Long Wrong JSON Bloat</button>
+        <button class="preset-btn" onclick="loadScenario('dead_batch')">💀 All-0 Zero-Variance Batch</button>
+        <button class="preset-btn" onclick="loadScenario('healthy')">✅ Healthy Mixed Group</button>
+      </div>
+
+      <div class="cand-grid" id="cand-controls"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rollout</th>
+              <th>SOB Official</th>
+              <th>Shaped RLVR r<sub>i</sub></th>
+              <th>Vanilla GRPO (r - &mu;)/&sigma;</th>
+              <th>Vanilla Per-Tok Grad (&divide; |y<sub>i</sub>|)</th>
+              <th>Dr. GRPO (r - &mu;) ★</th>
+            </tr>
+          </thead>
+          <tbody id="pg-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="pg-banner" class="status-banner"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: ARCHITECTURE & BLACKWELL -->
+  <section id="architecture">
+    <h2><span class="sec-num">05</span> Qwen3.5 Gated DeltaNet &amp; Blackwell FP8</h2>
+
+    <div class="analogy-box">
+      <span class="tag">First-Principles Intuition</span>
+      A standard transformer keeps a sticky note for <em>every single word</em> it has read (KV cache grows <em>O(L)</em> at every layer), choking memory bandwidth on 15K-token transcripts. <strong>Gated DeltaNet</strong> (Yang et al., ICLR 2025) replaces 75% of layers with a <strong>fixed-size whiteboard</strong> (<em>O(1)</em> state matrix) equipped with a Mamba-style eraser (decay gate) and a surgical dry-erase marker (Delta Rule), leaving 25% full-attention layers for exact verbatim needle lookup!
+    </div>
+
+    <div class="figure-card">
+      <div class="figure-header">
+        <span class="figure-title">Figure 6 · Standard Full KV Cache vs Qwen3.5 Hybrid 3:1 Architecture at 15K Tokens</span>
+        <span class="pill pill-teal">4x Smaller KV Cache</span>
+      </div>
+      <svg viewBox="0 0 900 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Full Attention vs Qwen3.5 Hybrid 3:1 Gated DeltaNet">
+        <!-- Left Box: Standard Transformer -->
+        <rect x="12" y="12" width="420" height="210" rx="12" fill="#FFFFFF" stroke="#E5E0D6" stroke-width="1.5"/>
+        <text x="30" y="38" font-size="14" font-weight="700" fill="#1A1816">Standard Transformer (100% Softmax GQA)</text>
+        <text x="30" y="56" font-size="11.5" fill="#78716C">Every layer stores full K, V for all 15,000 tokens</text>
+
+        <rect x="30" y="72" width="384" height="26" rx="6" fill="#FEE2E2" stroke="#FCA5A5"/>
+        <text x="222" y="89" text-anchor="middle" font-size="11.5" font-weight="600" fill="#991B1B">Layer 1 · Full KV Cache — O(L) grows with length</text>
+        <rect x="30" y="104" width="384" height="26" rx="6" fill="#FEE2E2" stroke="#FCA5A5"/>
+        <text x="222" y="121" text-anchor="middle" font-size="11.5" font-weight="600" fill="#991B1B">Layer 2 · Full KV Cache — O(L) grows with length</text>
+        <rect x="30" y="136" width="384" height="26" rx="6" fill="#FEE2E2" stroke="#FCA5A5"/>
+        <text x="222" y="153" text-anchor="middle" font-size="11.5" font-weight="600" fill="#991B1B">Layer 3 · Full KV Cache — O(L) grows with length</text>
+        <rect x="30" y="168" width="384" height="26" rx="6" fill="#FEE2E2" stroke="#FCA5A5"/>
+        <text x="222" y="185" text-anchor="middle" font-size="11.5" font-weight="600" fill="#991B1B">Layer 4 · Full KV Cache — O(L) grows with length</text>
+
+        <!-- Right Box: Qwen3.5 Hybrid 3:1 -->
+        <rect x="460" y="12" width="428" height="210" rx="12" fill="#EDF8F6" stroke="#0F766E" stroke-width="2"/>
+        <text x="478" y="38" font-size="14" font-weight="700" fill="#0F766E">Qwen3.5 Hybrid 3:1 (DeltaNet + Gated Attn)</text>
+        <text x="478" y="56" font-size="11.5" fill="#57534E">75% constant-memory linear state + 25% exact global lookup</text>
+
+        <rect x="478" y="72" width="210" height="26" rx="6" fill="#0F766E"/>
+        <text x="583" y="89" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FFFFFF">Layer 1 · Gated DeltaNet O(1)</text>
+        <text x="702" y="89" font-size="11" fill="#0F766E" font-weight="600">Fixed S_t (No KV!)</text>
+
+        <rect x="478" y="104" width="210" height="26" rx="6" fill="#0F766E"/>
+        <text x="583" y="121" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FFFFFF">Layer 2 · Gated DeltaNet O(1)</text>
+        <text x="702" y="121" font-size="11" fill="#0F766E" font-weight="600">Decay + Delta Rule</text>
+
+        <rect x="478" y="136" width="210" height="26" rx="6" fill="#0F766E"/>
+        <text x="583" y="153" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FFFFFF">Layer 3 · Gated DeltaNet O(1)</text>
+        <text x="702" y="153" font-size="11" fill="#0F766E" font-weight="600">262K native ctx</text>
+
+        <rect x="478" y="168" width="392" height="26" rx="6" fill="#C85A32"/>
+        <text x="674" y="185" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">Layer 4 · Full Gated Attention — Exact Needle Retrieval!</text>
+      </svg>
+      <div class="figure-caption">
+        <strong>Blackwell FP8 (W8A8) Note:</strong> On RTX PRO 6000 Blackwell (96 GB), native FP8 halves 9B weight memory bandwidth (~18 GB &rarr; ~9 GB) for ~1.5–2x faster decode. Always verify &lt;0.3% dev accuracy delta and confirm FP8 eligibility with organizers Sunday morning! Also confirm whether <code>Qwen3.5-9B</code> (~8.95B LM + ~0.7B vision) passes the &le;9B rule.
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: COLLAPSIBLE PAPERS -->
+  <section id="papers">
+    <h2><span class="sec-num">06</span> Verified Paper Deep Dives (2024–2026)</h2>
+    <p style="color:var(--ink-muted);">Click any card to expand the verified citation, core finding, open trade-off, and exact impact on tomorrow's run.</p>
+
+    <div class="tabs" id="paper-filters">
+      <button class="tab-btn active" onclick="filterPapers('all', this)">All (12)</button>
+      <button class="tab-btn" onclick="filterPapers('rlvr', this)">RLVR (5)</button>
+      <button class="tab-btn" onclick="filterPapers('sys1', this)">System 1 &amp; Calibration (3)</button>
+      <button class="tab-btn" onclick="filterPapers('lora', this)">LoRA &amp; Distillation (3)</button>
+      <button class="tab-btn" onclick="filterPapers('arch', this)">Architecture (1)</button>
+    </div>
+
+    <div id="paper-list"></div>
+  </section>
+
+  <!-- CHECKLIST -->
+  <section id="checklist">
+    <h2><span class="sec-num">GO</span> Interactive Action Checklist (Tonight &amp; Sunday)</h2>
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+      <span style="font-size:14px; color:var(--ink-muted);">Check off items as you go (saved automatically in browser storage).</span>
+      <span id="check-progress" class="pill pill-teal">0 / 8 Done</span>
+    </div>
+    <div id="checklist-container"></div>
+  </section>
+
+  <footer>
+    <span>Built for Arush · System One Extraction Challenge (Lossfunk Bengaluru, 13 Dec 2026)</span>
+    <span>100% self-contained · Zero external dependencies · All citations verified</span>
+  </footer>
+</main>
+
+<script>
+// 1. Reading progress bar
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / Math.max(h.scrollHeight - h.clientHeight, 1)) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+});
+
+// 2. Interactive RLCD Proper Scoring Rule SVG Plot
+function renderProperScore(q) {
+  document.getElementById('q-readout').textContent = q.toFixed(2);
+  const brierHonest = -(q * Math.pow(1 - q, 2) + (1 - q) * Math.pow(q, 2));
+  const brierOver = -(q * Math.pow(1 - 0.99, 2) + (1 - q) * Math.pow(0.99, 2));
+  const logHonest = q * Math.log(q) + (1 - q) * Math.log(1 - q);
+  const logOver = q * Math.log(0.99) + (1 - q) * Math.log(0.01);
+  document.getElementById('overconf-readout').textContent =
+    `Overconfident p=0.99 loses ${(brierHonest - brierOver).toFixed(3)} Brier & ${(logHonest - logOver).toFixed(2)} Log!`;
+
+  // Plot coords: left arch diagram x:10..330, right curve x:380..840, y:30..235
+  const x0 = 400, x1 = 830, yTop = 32, yBot = 232;
+  const mapX = p => x0 + p * (x1 - x0);
+  // Map expected reward in [-2.2, 0] -> [yBot, yTop]
+  const mapY = val => {
+    const clamped = Math.max(-2.2, Math.min(0, val));
+    return yTop + ((-clamped) / 2.2) * (yBot - yTop);
+  };
+
+  let brierPts = [], logPts = [];
+  for (let i = 2; i <= 98; i++) {
+    const p = i / 100;
+    const eb = -(q * (1 - p) * (1 - p) + (1 - q) * p * p);
+    const el = q * Math.log(p) + (1 - q) * Math.log(1 - p);
+    brierPts.push(`${mapX(p).toFixed(1)},${mapY(eb).toFixed(1)}`);
+    logPts.push(`${mapX(p).toFixed(1)},${mapY(el).toFixed(1)}`);
+  }
+
+  const qx = mapX(q).toFixed(1);
+  const by = mapY(brierHonest).toFixed(1);
+  const ly = mapY(logHonest).toFixed(1);
+  const ox = mapX(0.99).toFixed(1);
+  const oBy = mapY(brierOver).toFixed(1);
+
+  document.getElementById('proper-score-svg').innerHTML = `
+    <!-- Left: Laya/Jev RLCD Pipeline -->
+    <rect x="10" y="16" width="320" height="248" rx="12" fill="#FAF8F5" stroke="#E5E0D6"/>
+    <text x="170" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#1A1816">Laya / Jev Single-Pass RLCD</text>
+
+    <rect x="36" y="54" width="268" height="36" rx="8" fill="#FFFFFF" stroke="#D6D0C4"/>
+    <text x="170" y="76" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1A1816">Cached State + Typed Queries (Choice/Noul)</text>
+    <path d="M170 90 L170 105" stroke="#0F766E" stroke-width="2"/>
+
+    <rect x="36" y="106" width="268" height="36" rx="8" fill="#0F766E"/>
+    <text x="170" y="128" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">1 Bidirectional Pass (~35ms) → Logits z</text>
+    <path d="M170 142 L170 157" stroke="#0F766E" stroke-width="2"/>
+
+    <rect x="36" y="158" width="268" height="36" rx="8" fill="#EEF2FF" stroke="#4338CA"/>
+    <text x="170" y="180" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4338CA">Temp Scaling: p = softmax(z / T)</text>
+    <path d="M170 194 L170 209" stroke="#C85A32" stroke-width="2"/>
+
+    <rect x="36" y="210" width="268" height="38" rx="8" fill="#FDF1EC" stroke="#C85A32"/>
+    <text x="170" y="233" text-anchor="middle" font-size="11.5" font-weight="700" fill="#C85A32">RLCD Update via Proper Score S(p, y)</text>
+
+    <!-- Right: Live Expected Reward Plot -->
+    <line x1="${x0}" y1="${yTop}" x2="${x0}" y2="${yBot}" stroke="#A8A29E" stroke-width="1.5"/>
+    <line x1="${x0}" y1="${yBot}" x2="${x1}" y2="${yBot}" stroke="#A8A29E" stroke-width="1.5"/>
+    <line x1="${x0}" y1="${yTop}" x2="${x1}" y2="${yTop}" stroke="#E5E0D6" stroke-dasharray="3,3"/>
+    <line x1="${x0}" y1="${mapY(-1.0).toFixed(1)}" x2="${x1}" y2="${mapY(-1.0).toFixed(1)}" stroke="#E5E0D6" stroke-dasharray="3,3"/>
+
+    <text x="${x0 - 8}" y="${yTop + 4}" text-anchor="end" font-size="10.5" fill="#78716C">0.0</text>
+    <text x="${x0 - 8}" y="${mapY(-1.0).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#78716C">-1.0</text>
+    <text x="${x0 - 8}" y="${yBot}" text-anchor="end" font-size="10.5" fill="#78716C">-2.2</text>
+
+    <text x="${x0}" y="${yBot + 18}" text-anchor="middle" font-size="11" fill="#78716C">0.0</text>
+    <text x="${mapX(0.5)}" y="${yBot + 18}" text-anchor="middle" font-size="11" fill="#78716C">0.5</text>
+    <text x="${x1}" y="${yBot + 18}" text-anchor="middle" font-size="11" fill="#78716C">1.0</text>
+    <text x="${(x0 + x1) / 2}" y="${yBot + 36}" text-anchor="middle" font-size="12" font-weight="700" fill="#1A1816">Model Reported Probability (p)</text>
+
+    <!-- Honest optimal line -->
+    <line x1="${qx}" y1="${yTop - 6}" x2="${qx}" y2="${yBot}" stroke="#15803D" stroke-width="1.8" stroke-dasharray="5,4"/>
+    <text x="${qx}" y="${yTop - 12}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803D">Honest Peak p* = q = ${q.toFixed(2)}</text>
+
+    <!-- Curves -->
+    <polyline fill="none" stroke="#0F766E" stroke-width="3" points="${brierPts.join(' ')}"/>
+    <polyline fill="none" stroke="#C85A32" stroke-width="2.6" stroke-dasharray="6,3" points="${logPts.join(' ')}"/>
+
+    <!-- Peak dots -->
+    <circle cx="${qx}" cy="${by}" r="5.5" fill="#0F766E" stroke="#FFF" stroke-width="2"/>
+    <circle cx="${qx}" cy="${ly}" r="5.5" fill="#C85A32" stroke="#FFF" stroke-width="2"/>
+    <!-- Overconfident dot -->
+    <circle cx="${ox}" cy="${oBy}" r="5" fill="#B91C1C" stroke="#FFF" stroke-width="1.5"/>
+
+    <!-- Legend -->
+    <rect x="414" y="176" width="222" height="46" rx="8" fill="#FFFFFF" fill-opacity="0.92" stroke="#E5E0D6"/>
+    <line x1="426" y1="192" x2="452" y2="192" stroke="#0F766E" stroke-width="3"/>
+    <text x="460" y="196" font-size="11" font-weight="600" fill="#1A1816">Expected Brier Reward</text>
+    <line x1="426" y1="210" x2="452" y2="210" stroke="#C85A32" stroke-width="2.5" stroke-dasharray="5,2"/>
+    <text x="460" y="214" font-size="11" font-weight="600" fill="#1A1816">Expected Log Reward</text>
+  `;
+}
+document.getElementById('true-q-slider').addEventListener('input', e => renderProperScore(parseFloat(e.target.value)));
+renderProperScore(0.70);
+
+// 3. Easy-to-Hard Key Ordering Visualizer
+function setKeyOrder(mode) {
+  document.getElementById('btn-e2h').classList.toggle('active', mode === 'e2h');
+  document.getElementById('btn-h2e').classList.toggle('active', mode === 'h2e');
+  const el = document.getElementById('key-order-viz');
+  if (mode === 'e2h') {
+    el.innerHTML = `
+      <svg viewBox="0 0 860 148" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="54" width="248" height="44" rx="8" fill="#EDF8F6" stroke="#0F766E" stroke-width="1.8"/>
+        <text x="134" y="73" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F766E">1. Verbatim Line Items</text>
+        <text x="134" y="90" text-anchor="middle" font-size="11" font-family="monospace" fill="#1A1816">"items": [{"qty":2,"p":5000}]</text>
+
+        <rect x="278" y="54" width="176" height="44" rx="8" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.5"/>
+        <text x="366" y="73" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4338CA">2. Subtotal</text>
+        <text x="366" y="90" text-anchor="middle" font-size="11" font-family="monospace" fill="#1A1816">"subtotal": 10000.0</text>
+
+        <rect x="474" y="54" width="166" height="44" rx="8" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.5"/>
+        <text x="557" y="73" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4338CA">3. GST (18%)</text>
+        <text x="557" y="90" text-anchor="middle" font-size="11" font-family="monospace" fill="#1A1816">"total_tax": 1800.0</text>
+
+        <rect x="660" y="54" width="190" height="44" rx="8" fill="#ECFDF5" stroke="#15803D" stroke-width="2"/>
+        <text x="755" y="73" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803D">4. Grand Total (Exact!)</text>
+        <text x="755" y="90" text-anchor="middle" font-size="11" font-family="monospace" fill="#1A1816">"grand_total": 11800.0</text>
+
+        <!-- Causal attention arcs -->
+        <path d="M134 54 C 134 14, 366 14, 366 54" fill="none" stroke="#0F766E" stroke-width="1.8"/>
+        <path d="M366 54 C 366 16, 557 16, 557 54" fill="none" stroke="#4338CA" stroke-width="1.8"/>
+        <path d="M366 98 C 366 134, 755 134, 755 98" fill="none" stroke="#15803D" stroke-width="1.8"/>
+        <path d="M557 54 C 557 16, 755 16, 755 54" fill="none" stroke="#15803D" stroke-width="1.8"/>
+        <text x="560" y="140" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803D">Causal Attention Reads Clean Earlier JSON Values → Zero-Cost Scratchpad!</text>
+      </svg>`;
+  } else {
+    el.innerHTML = `
+      <svg viewBox="0 0 860 148" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="54" width="210" height="44" rx="8" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2"/>
+        <text x="115" y="73" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B91C1C">1. Grand Total FIRST (?)</text>
+        <text x="115" y="90" text-anchor="middle" font-size="11" font-family="monospace" fill="#991B1B">"grand_total": 11850.0 ✗</text>
+
+        <rect x="240" y="54" width="165" height="44" rx="8" fill="#F4F1EA" stroke="#D6D0C4"/>
+        <text x="322" y="73" text-anchor="middle" font-size="11.5" font-weight="600" fill="#57534E">2. Tax (Blind)</text>
+        <text x="322" y="90" text-anchor="middle" font-size="11" font-family="monospace" fill="#57534E">"total_tax": 1800.0</text>
+
+        <rect x="425" y="54" width="165" height="44" rx="8" fill="#F4F1EA" stroke="#D6D0C4"/>
+        <text x="507" y="73" text-anchor="middle" font-size="11.5" font-weight="600" fill="#57534E">3. Subtotal</text>
+        <text x="507" y="90" text-anchor="middle" font-size="11" font-family="monospace" fill="#57534E">"subtotal": 10000.0</text>
+
+        <rect x="610" y="54" width="240" height="44" rx="8" fill="#F4F1EA" stroke="#D6D0C4"/>
+        <text x="730" y="73" text-anchor="middle" font-size="11.5" font-weight="600" fill="#57534E">4. Line Items (Too Late!)</text>
+        <text x="730" y="90" text-anchor="middle" font-size="11" font-family="monospace" fill="#57534E">"items": [{"qty":2,"p":5000}]</text>
+
+        <path d="M730 54 C 730 12, 115 12, 115 54" fill="none" stroke="#B91C1C" stroke-width="1.8" stroke-dasharray="5,4"/>
+        <text x="422" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B91C1C">✗ Causal Mask Blocks Future Tokens — Forced Cold Mental Arithmetic!</text>
+        <text x="422" y="132" text-anchor="middle" font-size="11.5" fill="#78716C">Once "11850.0" is emitted on token 3, the model cannot go back to fix it.</text>
+      </svg>`;
+  }
+}
+setKeyOrder('e2h');
+
+// 4. Interactive RLVR Algorithm Diff Tabs
+const ALGOS = {
+  grpo: {
+    title: 'Vanilla GRPO — DeepSeekMath (Shao et al., 2024, arXiv:2402.03300)',
+    badge: '<span class="pill pill-red">Has 2 Hidden Biases</span>',
+    intuition: 'Replaces PPO\'s 9B Critic network by generating G completions per prompt and z-scoring each reward relative to the group mean and standard deviation.',
+    formula: `A_i = (r_i - mean(r)) / <span class="diff-del">std(r)</span><br/>Loss = -(1/G) &Sigma;_i <span class="diff-del">(1 / |y_i|)</span> &Sigma;_t min(&rho;_{i,t} A_i, clip(&rho;_{i,t}, 1-0.2, 1+0.2) A_i)`,
+    fixes: 'Eliminated the Critic network completely, unlocking single-GPU RLVR on 7B–9B models.',
+    tradeoff: 'Two subtle bugs hurt JSON extraction: (1) dividing by |y_i| shrinks penalties on LONGER wrong outputs (causing bloat!), and (2) dividing by std(r) blows up gradients on trivial prompts where variance is tiny.'
+  },
+  dr_grpo: {
+    title: 'Dr. GRPO — "GRPO Done Right" (Liu et al., COLM 2025, arXiv:2503.20783)',
+    badge: '<span class="pill pill-green">USE TOMORROW ★</span>',
+    intuition: 'Removes the two biased denominators from vanilla GRPO so every token gets an honest, uninflated gradient regardless of response length or group variance.',
+    formula: `A_i = r_i - mean(r)   <span class="diff-add">[NO std(r) division!]</span><br/>Loss = -(1/G) &Sigma;_i <span class="diff-add">(1 / L_max)</span> &Sigma;_t min(&rho;_{i,t} A_i, clip(&rho;_{i,t}, 1-&epsilon;, 1+&epsilon;) A_i)`,
+    fixes: 'Kills both response-length inflation on wrong JSON outputs AND question-difficulty gradient distortion.',
+    tradeoff: 'Cleanest drop-in fix for SOB where compact, exact JSON is paramount. Set scale_rewards=False / loss_type="dr_grpo" in TRL GRPOTrainer.'
+  },
+  dapo: {
+    title: 'DAPO — ByteDance Seed / Tsinghua (Yu et al., 2025, arXiv:2503.14476)',
+    badge: '<span class="pill pill-green">USE TOMORROW ★</span>',
+    intuition: 'Prevents RL training from stalling (all-0/all-1 groups) or collapsing into rigid overconfident outputs by asymmetrically raising the upper clip bound and filtering dead batches.',
+    formula: `Clip Ratio: <span class="diff-add">[1 - 0.20, 1 + 0.28]</span> (Clip-Higher) · <span class="diff-add">Dynamic Sampling: skip if std(r) == 0</span><br/>Loss = -(1 / <span class="diff-add">&Sigma;_i |y_i|</span>) &Sigma;_i &Sigma;_t min(&rho;_{i,t} A_i, clip(&rho;_{i,t}, 0.80, 1.28) A_i) · <span class="diff-add">&beta;_KL = 0</span>`,
+    fixes: 'Stops entropy collapse (Clip-Higher lets rare exact digits/keys grow), eliminates wasted compute on zero-variance prompts (Dynamic Sampling), and uses global token-level loss.',
+    tradeoff: 'Slightly more rollouts consumed when skipping all-0/all-1 groups — totally worth it on a 1-day sprint so every gradient step teaches real signal!'
+  },
+  rloo: {
+    title: 'RLOO — REINFORCE Leave-One-Out (Ahmadian et al., 2024, arXiv:2402.14740)',
+    badge: '<span class="pill pill-indigo">Clean Baseline</span>',
+    intuition: 'For each completion y_i, uses the average reward of the OTHER (G-1) completions as an unbiased variance-reducing baseline, with zero PPO clipping machinery.',
+    formula: `A_i = r_i - <span class="diff-add">(1 / (G - 1)) &Sigma;_{j &ne; i} r_j</span><br/>Loss = -(1/G) &Sigma;_i A_i &middot; &Sigma;_t log &pi;_&theta;(y_{i,t} | x, y_{i,&lt;t})`,
+    fixes: 'Mathematically unbiased leave-one-out baseline; cut VRAM 50–70% vs PPO and outperformed offline DPO.',
+    tradeoff: 'Strictly on-policy (1 optimizer update per rollout batch), whereas clipped Dr. GRPO/DAPO safely squeeze multiple mini-batch updates from expensive vLLM rollouts.'
+  },
+  gspo: {
+    title: 'GSPO — Group Sequence Policy Optimization (Qwen Team, July 2025, arXiv:2507.18071)',
+    badge: '<span class="pill pill-indigo">Best for MoE / Long CoT</span>',
+    intuition: 'Instead of computing noisy importance ratios on every individual token (which destabilizes MoE expert routing over long chains), GSPO computes one length-normalized importance ratio for the whole sequence.',
+    formula: `Sequence Ratio: <span class="diff-add">s_i(&theta;) = (&pi;_&theta;(y_i|x) / &pi;_{old}(y_i|x))^(1 / |y_i|)</span><br/>Loss = -(1/G) &Sigma;_i min(s_i(&theta;) A_i, clip(s_i(&theta;), 1-&epsilon;, 1+&epsilon;) A_i)`,
+    fixes: 'Eliminates token-level importance variance and MoE routing collapse without needing Routing Replay.',
+    tradeoff: 'Huge breakthrough for Qwen3 MoE & 16K-token reasoning chains; for our dense <=9B models generating short 100–400 token JSONs, Dr. GRPO + DAPO gives sharper per-token credit assignment.'
+  }
+};
+
+function showAlgo(key, btn) {
+  document.querySelectorAll('#algo-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const a = ALGOS[key];
+  document.getElementById('algo-panel').innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <strong style="font-size:15.5px;">${a.title}</strong>
+      ${a.badge}
+    </div>
+    <p style="font-size:14px; color:var(--ink-muted); margin-bottom:10px;"><strong>Intuition:</strong> ${a.intuition}</p>
+    <div class="math-box">${a.formula}</div>
+    <div class="grid-2" style="margin:12px 0 0;">
+      <div style="background:var(--green-soft); padding:12px 14px; border-radius:8px; font-size:13.5px;">
+        <strong style="color:var(--green);">What It Fixes:</strong> ${a.fixes}
+      </div>
+      <div style="background:var(--surface-soft); padding:12px 14px; border-radius:8px; font-size:13.5px;">
+        <strong style="color:var(--ink);">Tomorrow's Trade-off:</strong> ${a.tradeoff}
+      </div>
+    </div>`;
+}
+showAlgo('grpo', document.querySelector('#algo-tabs .tab-btn'));
+
+// 5. Interactive SOB GRPO Reward & Group Advantage Playground
+const OUTCOMES = {
+  perfect:      { label: 'Perfect Match (10/10)',         sob: 1.00, rlvr: 1.05 },
+  typo:         { label: '1 Digit / Case Slip (9/10)',    sob: 0.90, rlvr: 0.925 },
+  null_ok:      { label: 'Honest null (GT=null, 10/10)',  sob: 1.00, rlvr: 1.05 },
+  null_safe:    { label: 'Safe null when unsure (9/10)',  sob: 0.90, rlvr: 0.925 },
+  wrong_type:   { label: 'Wrong Type "79" (Gate=0!)',     sob: 0.00, rlvr: -0.56 },
+  extra_key:    { label: '1 Extra Key (Gate=0!)',         sob: 0.00, rlvr: -0.56 },
+  markdown:     { label: 'Markdown ```json``` (Wrap)',    sob: 0.00, rlvr: -1.00 },
+  broken:       { label: 'Broken / Truncated JSON',       sob: 0.00, rlvr: -1.00 }
+};
+
+let candidates = [
+  { type: 'perfect', len: 180 },
+  { type: 'perfect', len: 185 },
+  { type: 'typo',    len: 182 },
+  { type: 'wrong_type', len: 210 }
+];
+
+function loadScenario(name) {
+  if (name === 'std_bug') {
+    candidates = [
+      { type: 'perfect', len: 180 },
+      { type: 'perfect', len: 180 },
+      { type: 'perfect', len: 180 },
+      { type: 'typo',    len: 180 }
+    ];
+  } else if (name === 'len_bug') {
+    candidates = [
+      { type: 'perfect',    len: 160 },
+      { type: 'null_ok',    len: 165 },
+      { type: 'wrong_type', len: 150 },
+      { type: 'broken',     len: 950 }
+    ];
+  } else if (name === 'dead_batch') {
+    candidates = [
+      { type: 'wrong_type', len: 200 },
+      { type: 'extra_key',  len: 210 },
+      { type: 'wrong_type', len: 195 },
+      { type: 'extra_key',  len: 205 }
+    ];
+  } else {
+    candidates = [
+      { type: 'perfect',    len: 175 },
+      { type: 'typo',       len: 180 },
+      { type: 'null_safe',  len: 170 },
+      { type: 'wrong_type', len: 210 }
+    ];
+  }
+  renderPlayground();
+}
+
+function renderPlayground() {
+  const ctrl = document.getElementById('cand-controls');
+  ctrl.innerHTML = candidates.map((c, idx) => `
+    <div class="cand-card">
+      <label>Candidate y<sub>${idx + 1}</sub></label>
+      <select onchange="candidates[${idx}].type=this.value; renderPlayground();">
+        ${Object.entries(OUTCOMES).map(([k, v]) => `<option value="${k}" ${c.type === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+      </select>
+      <div class="len-row">
+        <span>Tokens: <strong>${c.len}</strong></span>
+        <input type="range" min="80" max="1000" step="10" value="${c.len}"
+          oninput="candidates[${idx}].len=+this.value; renderPlayground();" />
+      </div>
+    </div>
+  `).join('');
+
+  const rewards = candidates.map(c => OUTCOMES[c.type].rlvr);
+  const mean = rewards.reduce((a, b) => a + b, 0) / rewards.length;
+  const variance = rewards.reduce((a, r) => a + (r - mean) ** 2, 0) / rewards.length;
+  const std = Math.sqrt(variance);
+  const isDead = std < 1e-6;
+
+  const tbody = document.getElementById('pg-tbody');
+  tbody.innerHTML = candidates.map((c, idx) => {
+    const o = OUTCOMES[c.type];
+    const drAdv = o.rlvr - mean;
+    const grpoAdv = isDead ? 0 : drAdv / std;
+    const perTok = grpoAdv / (c.len / 200); // normalized to 200-tok reference
+
+    const barHtml = (val, maxAbs) => {
+      const pct = Math.min(50, (Math.abs(val) / maxAbs) * 50);
+      const color = val >= 0 ? '#0F766E' : '#B91C1C';
+      const style = val >= 0 ? `left:50%; width:${pct}%; background:${color};` : `right:50%; width:${pct}%; background:${color};`;
+      return `<div class="bar-track"><div class="bar-mid"></div><div class="bar-fill" style="${style}"></div></div>`;
+    };
+
+    const stdWarn = (!isDead && std < 0.08 && Math.abs(grpoAdv) > 1.2) ? ' <span class="pill pill-red">STD BLOWUP!</span>' : '';
+    const lenWarn = (drAdv < -0.1 && c.len >= 600) ? ' <span class="pill pill-red">SHRINKING PENALTY!</span>' : '';
+
+    return `
+      <tr>
+        <td><strong>y<sub>${idx + 1}</sub></strong> <span style="color:var(--ink-light); font-size:12px;">(${c.len} tok)</span></td>
+        <td style="font-family:var(--mono); font-weight:700; color:${o.sob === 0 ? 'var(--red)' : 'var(--green)'};">${o.sob.toFixed(2)}</td>
+        <td style="font-family:var(--mono); font-weight:600;">${o.rlvr >= 0 ? '+' : ''}${o.rlvr.toFixed(3)}</td>
+        <td>
+          <div style="font-family:var(--mono); font-size:12.5px; margin-bottom:4px;">${grpoAdv >= 0 ? '+' : ''}${grpoAdv.toFixed(2)}${stdWarn}</div>
+          ${barHtml(grpoAdv, 2.0)}
+        </td>
+        <td style="font-family:var(--mono); font-size:12.5px;">${perTok >= 0 ? '+' : ''}${perTok.toFixed(2)} / 200t${lenWarn}</td>
+        <td>
+          <div style="font-family:var(--mono); font-size:12.5px; font-weight:700; margin-bottom:4px;">${drAdv >= 0 ? '+' : ''}${drAdv.toFixed(3)}</div>
+          ${barHtml(drAdv, 1.2)}
+        </td>
+      </tr>`;
+  }).join('');
+
+  const banner = document.getElementById('pg-banner');
+  if (isDead) {
+    banner.style.background = 'var(--red-soft)';
+    banner.style.color = 'var(--red)';
+    banner.innerHTML = `<span>💀 DAPO Dynamic Sampling Gate: <strong>SKIP THIS PROMPT!</strong> (std = 0.000 — zero advantage, zero gradient, pure wasted GPU compute.)</span><span class="pill pill-red">FILTERED</span>`;
+  } else if (std < 0.08) {
+    banner.style.background = 'var(--amber-soft)';
+    banner.style.color = 'var(--amber)';
+    banner.innerHTML = `<span>⚠️ Look at Vanilla GRPO vs Dr. GRPO: std = ${std.toFixed(3)} is tiny, so Vanilla GRPO blows up a minor 1-digit slip to <strong>${((Math.min(...rewards)-mean)/std).toFixed(2)}</strong>! Dr. GRPO stays calm at <strong>${(Math.min(...rewards)-mean).toFixed(3)}</strong>.</span><span class="pill pill-green">DR. GRPO WINS</span>`;
+  } else {
+    banner.style.background = 'var(--green-soft)';
+    banner.style.color = 'var(--green)';
+    banner.innerHTML = `<span>✅ DAPO Dynamic Sampling Gate: <strong>KEEP BATCH!</strong> (mean = ${mean.toFixed(3)}, std = ${std.toFixed(3)}) — Strong informative gradient separating schema-valid exact JSON from failures.</span><span class="pill pill-green">INFORMATIVE</span>`;
+  }
+}
+renderPlayground();
+
+// 6. Collapsible Verified Paper Cards
+const PAPERS = [
+  { cat: 'rlvr', title: 'DeepSeekMath: GRPO', cite: 'Shao et al., 2024 · arXiv:2402.03300', finding: 'Introduced Group Relative Policy Optimization (GRPO), eliminating PPO\'s separate value/critic model by computing group-normalized advantages across K sampled rollouts.', takeaway: 'Lets us run 9B RLVR on a single 96 GB GPU without a 9B critic network.' },
+  { cat: 'rlvr', title: 'DeepSeek-R1: Pure RLVR', cite: 'DeepSeek-AI, 2025 · arXiv:2501.12948', finding: 'Demonstrated that deterministic, rule-based verifiable rewards (RLVR) scale cleanly without neural reward hacking.', takeaway: 'Validates using our exact Python Draft-7 schema + leaf_value_em verifier directly as the reward.' },
+  { cat: 'rlvr', title: 'RLOO: Back to Basics', cite: 'Ahmadian et al., 2024 · arXiv:2402.14740', finding: 'Showed REINFORCE Leave-One-Out baselines cut VRAM 50–70% vs PPO while beating offline DPO.', takeaway: 'Confirmed simple group baselines beat complex PPO value estimation for LLM post-training.' },
+  { cat: 'rlvr', title: 'Dr. GRPO: Understanding R1-Zero-Like Training', cite: 'Zichen Liu et al., COLM 2025 · arXiv:2503.20783', finding: 'Exposed vanilla GRPO\'s response-length bias (1/|y_i|) and difficulty bias (1/std) that bloat wrong outputs; introduced unbiased mean-centered Dr. GRPO.', takeaway: 'Directly prevents our extractor from emitting bloated broken JSON when uncertain.' },
+  { cat: 'rlvr', title: 'DAPO: Open-Source LLM RL at Scale', cite: 'Qiying Yu et al. (ByteDance Seed / Tsinghua AIR), 2025 · arXiv:2503.14476', finding: 'Introduced Clip-Higher (0.20/0.28), Dynamic Sampling (skipping all-0/all-1 groups), Token-Level Policy Gradient Loss, and Overlong Shaping; hit 50 on AIME24 in 50% steps.', takeaway: 'Our exact Stage 2 RLVR hardening recipe alongside Dr. GRPO.' },
+  { cat: 'rlvr', title: 'GSPO: Group Sequence Policy Optimization', cite: 'Qwen Team, July 2025 · arXiv:2507.18071', finding: 'Moves importance ratios and clipping to the length-normalized sequence level, eliminating MoE routing collapse and long-CoT token ratio variance.', takeaway: 'Keep in our back pocket if we ever train an MoE architecture; Dr. GRPO + DAPO stays sharper for dense <=9B short JSON.' },
+  { cat: 'lora', title: 'Distilling System 2 into System 1', cite: 'Ping Yu, Jing Xu, Jason Weston, Ilia Kulikov (Meta FAIR), July 2024 · arXiv:2407.06023', finding: 'Compiled slow inference-time System 2 reasoning (CoT, Branch-Solve-Merge) into direct fast System 1 generations by training on curated verified outcomes without intermediate traces.', takeaway: 'Blueprint for Stage 0: run gemini-3.5-flash thinking + Python verification offline, strip CoT, train direct JSON.' },
+  { cat: 'lora', title: 'LoRA Learns Less and Forgets Less', cite: 'Dan Biderman et al., TMLR Aug 2024 · arXiv:2405.09673', finding: 'FullFT learns 10–100x higher-rank perturbations that overfit target tasks while forgetting general capabilities; LoRA preserves out-of-domain robustness.', takeaway: 'Protects our <=9B model on SOB\'s hidden unseen document layouts.' },
+  { cat: 'lora', title: 'LoRA Without Regret', cite: 'John Schulman & Thinking Machines Lab, Sept 29, 2025', finding: 'Proved LoRA matches FullFT at ~67% compute when targeting ALL linear layers (attn + MLP), using ~10x higher LR, moderate batch sizes, higher rank for SFT, and low rank for RL (~1 bit/episode).', takeaway: 'Directly dictates our Stage 1 (all-linear, r=32-64, lr=1e-4) and Stage 2 (r=16) configs.' },
+  { cat: 'arch', title: 'Gated Delta Networks (Gated DeltaNet)', cite: 'Songlin Yang et al., ICLR 2025 · arXiv:2412.06464', finding: 'Combines Mamba2 exponential decay gating with DeltaNet\'s targeted associative memory update, forming the 3:1 hybrid backbone of Qwen3.5.', takeaway: 'Gives Qwen3.5 4x smaller KV cache and super-fast 15K-token transcript prefill on Blackwell.' },
+  { cat: 'sys1', title: 'Interfaze: Task-Specific Small Models & SOB', cite: 'Harsha Vardhan Khurdula, Vineet Agarwal, Yoeven D Khemlani, 2026 · arXiv:2602.04101', finding: 'Introduces Mixture-of-Architectures (MoA) fusing OCR/ASR perception specialists with a hybrid decoder + Structured Output Benchmark (SOB) measuring value-level fidelity.', takeaway: 'Written by the SOB authors — confirms strict type/value accuracy and confidence discipline win.' },
+  { cat: 'sys1', title: 'Strictly Proper Scoring Rules & Temperature Scaling', cite: 'Gneiting & Raftery (JASA, 2007) + Guo et al. (ICML, 2017)', finding: 'Mathematical foundation of Jev & Laya\'s RLCD calibration: proper rules uniquely reward honest probabilities, and single-scalar Temperature Scaling fixes overconfidence with zero argmax loss.', takeaway: 'Guides our null-abstention calibration so the model outputs null instead of risking a schema-fail 0.0.' }
+];
+
+function renderPapers(filter) {
+  const list = document.getElementById('paper-list');
+  const shown = filter === 'all' ? PAPERS : PAPERS.filter(p => p.cat === filter);
+  list.innerHTML = shown.map(p => `
+    <details class="paper-item">
+      <summary>
+        <span>${p.title} <span style="color:var(--ink-light); font-weight:400; font-size:13px;">— ${p.cite}</span></span>
+        <span class="pill pill-indigo" style="font-size:10px;">${p.cat.toUpperCase()}</span>
+      </summary>
+      <div class="paper-body">
+        <p style="margin-bottom:8px;"><strong>Core Contribution:</strong> ${p.finding}</p>
+        <p style="margin:0; color:var(--teal);"><strong>Tomorrow's Takeaway:</strong> ${p.takeaway}</p>
+      </div>
+    </details>
+  `).join('');
+}
+function filterPapers(cat, btn) {
+  document.querySelectorAll('#paper-filters .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPapers(cat);
+}
+renderPapers('all');
+
+// 7. Interactive Persisted Action Checklist
+const CHECK_ITEMS = [
+  { id: 'c1', when: 'Tonight', text: 'Run base model sweep (r001_base_models in NEXT.md) via serve_vllm.py → predict.py → score.py and push unchanged winner as safety submission.' },
+  { id: 'c2', when: 'Tonight', text: 'Upgrade scripts/sft_core.py per context/gpu_best_practices.md: add TF32, use_liger_kernel=True, group_by_length=True, adamw_torch_fused, use_reentrant=False.' },
+  { id: 'c3', when: 'Tonight', text: 'Run 5-step smoke test (--max-steps 5) verifying byte-for-byte enable_thinking=False parity with scripts/common.py and completion-only loss masking.' },
+  { id: 'c4', when: 'Tonight', text: 'Build 3-pillar dataset (Python exact math + HF + gemini-3.5-flash unseen layouts) with Easy-to-Hard JSON key sorting and explicit null abstention rows.' },
+  { id: 'c5', when: 'Sunday AM', text: 'Confirm 3 organizer rules: (1) Qwen3.5-9B eligibility (<=9B LM vs vision), (2) modality weights vs context/scoring.md, (3) FP8 checkpoint acceptance.' },
+  { id: 'c6', when: 'Sunday AM', text: 'Run Stage 1 SFT (r002) → score dev set → diagnose exact error buckets (schema slips vs arithmetic vs case vs null hallucinations).' },
+  { id: 'c7', when: 'Sunday PM', text: 'Run Stage 2 Hardened RLVR (r003: Dr. GRPO + DAPO Clip-Higher + Dynamic Sampling + colocated vLLM) on hard failure buckets; push to HF before stopping Jarvislabs!' },
+  { id: 'c8', when: 'Final Lock', text: 'Measure full dev weighted leaf_value_em + 100% schema pass + single-request (--workers 1) latency < 5s on RTX PRO 6000 → lock Arushhh/s1-extract-best.' }
+];
+
+function renderChecklist() {
+  const saved = JSON.parse(localStorage.getItem('s1_playbook_checks') || '{}');
+  const box = document.getElementById('checklist-container');
+  let doneCount = 0;
+  box.innerHTML = CHECK_ITEMS.map(item => {
+    const checked = !!saved[item.id];
+    if (checked) doneCount++;
+    return `
+      <label class="check-item ${checked ? 'done' : ''}">
+        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${item.id}', this.checked)" />
+        <div>
+          <span class="pill ${item.when === 'Tonight' ? 'pill-accent' : (item.when === 'Final Lock' ? 'pill-green' : 'pill-teal')}" style="margin-right:6px;">${item.when}</span>
+          <span class="check-text" style="font-size:14px;">${item.text}</span>
+        </div>
+      </label>`;
+  }).join('');
+  document.getElementById('check-progress').textContent = `${doneCount} / ${CHECK_ITEMS.length} Done`;
+}
+function toggleCheck(id, val) {
+  const saved = JSON.parse(localStorage.getItem('s1_playbook_checks') || '{}');
+  saved[id] = val;
+  localStorage.setItem('s1_playbook_checks', JSON.stringify(saved));
+  renderChecklist();
+}
+renderChecklist();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# installed on the Jarvislabs instance by `jl run` (torch comes from the pytorch template; don't list it)
+transformers
+trl
+peft
+datasets
+accelerate
+liger-kernel
+huggingface_hub[hf_transfer]
+python-dotenv
+jsonschema

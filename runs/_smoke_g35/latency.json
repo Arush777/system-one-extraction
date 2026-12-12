@@ -1,0 +1,26 @@
+{
+  "text": {
+    "n": 3,
+    "api_errors": 0,
+    "mean_s": 16.151,
+    "p95_s": 15.328,
+    "max_s": 20.075,
+    "over_5s": 3
+  },
+  "image": {
+    "n": 3,
+    "api_errors": 0,
+    "mean_s": 10.4,
+    "p95_s": 10.442,
+    "max_s": 10.709,
+    "over_5s": 3
+  },
+  "audio": {
+    "n": 3,
+    "api_errors": 1,
+    "mean_s": 5.683,
+    "p95_s": 7.441,
+    "max_s": 7.789,
+    "over_5s": 2
+  }
+}
