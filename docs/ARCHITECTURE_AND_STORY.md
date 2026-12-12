@@ -73,33 +73,44 @@ To eliminate LLM teacher arithmetic hallucinations on invoices/statements while 
 
 ---
 
-## 4. Stage 2 — Dual Critic-Free RLVR & Surgical Preference Optimization (In Flight)
+## 4. Stage 2 — Dual Critic-Free RLVR & Surgical Preference Optimization (`r004` vs `r005`)
 
-To push past `Interfaze-1.1-Lite` (`64.6%`) while attacking the exact remaining failures (extra `}}}` braces, 2-page `count_large_lines` undercounts, `debit` vs `credit` threshold counts, and numeric precision) **without inducing catastrophic forgetting**, we run **two complementary Stage-2 tracks in parallel** from **`r003s_soup_9b` (`0.6326`)**:
+Both Stage-2 tracks start from **`r003s_soup_9b` (`0.6326`)** and attack the exact same bottleneck — **SFT teaches format, not exact discrimination between a nearly-right JSON (`count=4`) and the exact JSON (`count=8`)** — from opposite ends of the bias–variance spectrum:
 
-### Track A: `r004_qwen35_9b_grpo` — Goldilocks-Filtered GDPO / Dr. GRPO RLVR
+### Track A: `r004_qwen35_9b_grpo` — Online Critic-Free RL: Goldilocks GDPO / Dr. GRPO
 - **Code:** `modal_jobs/filter_goldilocks.py` + `scripts/grpo_core.py` + `modal_jobs/train_grpo.py`
-- **Literature synthesis:**
-  - **Goldilocks Filtering (DAPO Dynamic Sampling, `arXiv:2503.14476`):** Pre-rolled 700 prompts with `K=2` and dropped all always-perfect prompts (`>=1.04`), leaving **450 high-variance Goldilocks prompts** so every RL step spends GPU flops on actual mistakes.
-  - **Dr. GRPO (`loss_type="dr_grpo"`, `scale_rewards=False`):** Removes std-dev advantage blowup on low-variance groups and eliminates length-bias that bloats JSON outputs.
-  - **DAPO Clip-Higher (`epsilon=0.20, epsilon_high=0.28`):** Allows rare correct numeric tokens to increase probability without premature clipping.
-  - **GDPO Decoupled 3-Component Verifiable Rewards (`arXiv:2601.05242`, NVIDIA Research Jan 2026):**
-    1. `schema_gate_reward` (weight `0.35`): `-1.0` non-JSON / `}}}` syntax error, `-0.8..-0.5` Draft-7 fail, `+1.0` clean bare valid JSON.
-    2. `leaf_em_reward` (weight `1.00`): exact SOB `leaf_value_em` (`0.0..1.0`).
-    3. `numeric_prox_reward` (weight `0.25`): smooth dense shaping $e^{-20 \cdot \text{rel\_err}}$ on numeric leaves, giving System-1 mental arithmetic a smooth gradient hill before hitting exact match.
-  - **Anti-forgetting guardrails:** Tiny KL anchor (`beta=0.01`), low RL LoRA rank (`r=16`), conservative `lr=2e-5`, `max_steps=80`, `mask_truncated_completions=True`.
+- **Failure modes of vanilla GRPO it solves:**
+  1. Dividing advantage by group std $\sigma_r$ blows up gradients on tiny-variance groups (`[0.85, 0.85, 0.86]`) and wastes rollouts on already-perfect `1.00` prompts.
+  2. Summing schema-pass + leaf-EM into one scalar lets a schema-valid `0.50` rollout get huge positive advantage over a `-1.0` schema fail, drowning out the difference between `0.50` and `0.85`.
+  3. Exact-match leaf accuracy is a cliff (`480000` and `484141.70` both score `0.0` against `484141.78`).
+- **Crux equation (Dr. GRPO + GDPO multi-reward + DAPO Clip-Higher):**
+  For $G=8$ live rollouts $\{y_1,\dots,y_8\}$ per Goldilocks prompt $x$ (pre-filtered from 700 → **450** non-trivial prompts so `frac_reward_zero_std = 0`), we drop the $\sigma_r$ denominator (`scale_rewards=False`, `loss_type="dr_grpo"`) and decouple three deterministic rewards (`schema_gate` $w=0.35$, `leaf_em` $w=1.00$, `numeric_prox` $= e^{-20\cdot\text{rel\_err}}$ $w=0.25$, per *GDPO `arXiv:2601.05242`*):
+  $$A_i = \sum_{m \in \{\text{schema}, \text{em}, \text{prox}\}} w_m \big(r_{i,m} - \bar{r}_m\big), \qquad \mathcal{L} = -\mathbb{E}\Big[\min\big(\rho_t A_i,\; \text{clip}(\rho_t, 1-\epsilon_{\text{low}}, 1+\epsilon_{\text{high}}) A_i\big)\Big] + \beta\, D_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}})$$
+  - **What each term physically does:**
+    - Dropping $\sigma_r$ eliminates gradient spikes and length-bloating bias.
+    - Asymmetric DAPO clipping (`epsilon=0.20, epsilon_high=0.28`, *`arXiv:2503.14476`*) allows rare correct numeric tokens to increase probability without premature clipping.
+    - **Anti-forgetting leash:** `beta=0.01`, low RL LoRA rank `r=16`, conservative `lr=2e-5`, `max_steps=80`, `mask_truncated_completions=True` (measured KL stayed tightly bounded at `0.004`).
+- **Honest caveats / failure modes:**
+  - Sequence-level advantage $A_i$ is broadcast to **every token** in rollout $y_i$ — so if 1 of 12 fields is wrong, the 11 correct fields still get a slight negative push.
+  - 80 steps with `r=16` and `KL=0.004` is intentionally conservative; it minimizes forgetting risk, at the cost of potentially smaller absolute gain.
 
-### Track B: `r005_field_diff_rpo_9b` — On-Policy Near-Miss Field-Diff DPO/RPO
+### Track B: `r005_field_diff_rpo_9b` — Offline On-Policy Preference RL: Near-Miss Field-Diff DPO + RPO
 - **Code:** `modal_jobs/rollout_dpo.py` + `scripts/dpo_core.py` + `modal_jobs/train_dpo.py`
-- **First-principles breakthrough for System-1 JSON:**
-  - Rolls out `N=8` on-policy completions (`temp=0.7`) from `r003s_soup_9b` on **970 100%-FRESH unseen records** (`rl_fresh_pool.jsonl`, **25% schema-key-order shuffled** for key-order invariance).
-  - Mines two surgical contrast pairs per prompt:
-    1. **Near-Miss Leaf-Diff Pair:** $y^+$ (exact Python GT or `1.00` rollout) vs $y^-$ (highest-scoring *imperfect* schema-valid rollout, e.g. `leaf_em=0.85`). Because $y^+$ and $y^-$ share ~85% identical keys and easy values, inside $\log\frac{\pi_\theta(y^+)}{\pi_{\text{ref}}(y^+)} - \log\frac{\pi_\theta(y^-)}{\pi_{\text{ref}}(y^-)}$ **every shared token algebraically cancels**, focusing 100% of the contrastive gradient onto the exact wrong counts (`count_large_lines: 4 → 8`), wrong sums, or wrong `null`s!
-    2. **Schema-Fail Pair:** Pairs $y^+$ against any rollout that produced `}}}` or truncated mid-JSON — directly suppressing bracket/loop failure modes!
-  - **Anti-forgetting guardrails:** Trained with **RPO (`beta=0.1` implicit KL anchor to `r003s_soup_9b` + `rpo_alpha=0.25` NLL anchor on $y^+$)** so `chosen` probabilities never collapse and base capabilities stay anchored.
+- **Failure mode it solves:** Fixes GRPO's coarse sequence-level credit assignment on JSON **without training a critic**.
+- **Pair mining:** Rolls out $N=8$ on-policy completions (`temp=0.7`) from `r003s_soup_9b` on **970 100%-FRESH unseen records** (`rl_fresh_pool.jsonl`, **25% schema-key-order shuffled** for key-order invariance), mining **822 contrast pairs** (`808` near-miss leaf-diff + `14` schema-fail):
+  1. **Near-Miss Leaf-Diff Pair:** Exact Python GT $y^+$ vs highest-scoring *imperfect* schema-valid rollout $y^-$ (`leaf_em` 0.50–0.95).
+  2. **Schema-Fail Pair:** $y^+$ vs any rollout that emitted extra `}}}` braces or truncated mid-JSON.
+- **Crux equation (DPO + RPO NLL anchor):**
+  $$\mathcal{L}_{\text{RPO}}(\theta) = -\log \sigma\!\left(\beta \left[\log\frac{\pi_\theta(y^+|x)}{\pi_{\text{ref}}(y^+|x)} - \log\frac{\pi_\theta(y^-|x)}{\pi_{\text{ref}}(y^-|x)}\right]\right) \;-\; \alpha_{\text{rpo}} \log \pi_\theta(y^+|x)$$
+  - **The algebraic trick on JSON:** Because $y^+$ and $y^-$ share ~85% identical keys and easy values, $\log \pi_\theta(y^+|x) - \log \pi_\theta(y^-|x)$ **algebraically cancels all shared tokens** and concentrates nearly 100% of the gradient onto the exact wrong counts (`count_large_lines: 4 → 8`), sums, nulls, or extra `}}}` braces.
+  - **Why the RPO term ($-\alpha_{\text{rpo}} \log \pi_\theta(y^+)$, `rpo_alpha=0.25`) is essential:** Pure DPO can maximize the margin by pushing *both* $\log\pi(y^+)$ and $\log\pi(y^-)$ downward (pushing $y^-$ down faster), causing OOD collapse. The SFT anchor pins $\log\pi(y^+)$ up (`rewards/chosen = +2.34` vs `rewards/rejected = -5.28`, `margin = +7.62`).
+  - **Anti-forgetting leash:** Implicit KL anchor `beta=0.1` to `r003s_soup_9b` + RPO NLL anchor `rpo_alpha=0.25` + `lr=2e-5`.
+- **Honest caveats / failure modes:**
+  - When none of the 8 rollouts hits `1.00`, $y^+$ comes from exact Python GT rather than an on-policy sample — making the positive side **partially off-policy** on hard multi-number sums.
+  - Strong margins (`+7.6`) can risk sharpening on synthetic formats at the expense of OOD long-context `meeting/ami` if not verified per-layout (which is why every run is gated across all 9 sub-layouts).
 
-### Parallel 4B Backup Track: `r003b_qwen35_4b_leaf3x_img` → `r004b` 4B RL
-- Identical Leaf-3× SFT + Stage-2 RL recipe on `Qwen/Qwen3.5-4B` (4.66B params) for ultra-fast latency comparison and strict-parameter insurance.
+### Parallel 4B Backup Track: `r003b_qwen35_4b_leaf3x_img` → `r004b_field_diff_rpo_4b`
+- Identical Leaf-3× SFT + Stage-2 Near-Miss Field-Diff RPO (834 mined pairs: 809 near-miss + 25 schema-fail) on `Qwen/Qwen3.5-4B` (4.66B). *Caveat:* `r003b` landed at `0.5882` (**-4.44 pts behind 9B `0.6326`**, 4/70 image schema fails) — strictly a fast fallback (`0.37–0.52s`), not competitive with 9B unless 4B RPO closes a massive gap.
 
 ---
 
@@ -127,10 +138,16 @@ Our per-layout error analysis proved that **catastrophic forgetting on long-cont
 | `r001_qwen35_9b` | Base `Qwen3.5-9B` | 9.65B | 0.7263 | 0.5335 | 0.4040 | 0.5420 | 0.5546 | 0.92 / 1.05 / 0.83s |
 | `r002_qwen35_9b_sft` | Stage-1 LoRA `r=32`, 2ep `sft_v1` | **8.954B** | 0.8705 | 0.6048 | 0.4160 | 0.6139 | 0.6304 | 0.64 / 0.82 / 0.55s |
 | `r003_qwen35_9b_leaf3x_img` | Stage-1 Leaf-3× SFT `sft_v3_image_heavy` | **8.954B** | **0.8923** | 0.6166 | 0.4103 | 0.6243 | 0.6397 | 0.63 / 0.85 / 0.56s |
-| **`r003s_soup_9b`** | **Weight Soup `0.4·r002 + 0.6·r003`** | **8.954B** | 0.8795 | **0.6292** | **0.4205** | **0.6326** | **0.6431** | **0.55 / 0.75 / 0.53s** |
-| `r004_qwen35_9b_grpo` | Stage-2 Goldilocks GDPO / Dr. GRPO (from `r003s`) | **8.954B** | *running* | *running* | *running* | *running* | *running* | *running* |
-| `r005_field_diff_rpo_9b` | Stage-2 Near-Miss Field-Diff RPO (970 fresh) | **8.954B** | *running* | *running* | *running* | *running* | *running* | *running* |
-| `r003b_qwen35_4b_leaf3x_img` | Backup 4B Leaf-3× SFT `sft_v3_image_heavy` | **4.66B** | *running* | *running* | *running* | *running* | *running* | *running* |
+| `r003s_soup_9b` | Weight Soup `0.4·r002 + 0.6·r003` | **8.954B** | 0.8795 | 0.6292 | **0.4205** | 0.6326 | 0.6431 | 0.55 / 0.75 / 0.53s |
+| `r004_qwen35_9b_grpo` | Stage-2 Goldilocks GDPO / Dr. GRPO (from `r003s`) | **8.954B** | 0.8846 | 0.6468 *(100% sch)* | 0.4046 *(-1.59)* | 0.6425 | 0.6453 | 0.63 / 0.81 / 0.57s |
+| `r005_field_diff_rpo_9b` | Stage-2 Offline Near-Miss RPO *(negative ablation)* | **8.954B** | 0.8667 | 0.6094 *(100% sch)* | 0.3971 *(90% sch)* | 0.6132 *(-1.94)* | 0.6244 | 0.64 / 0.85 / 0.61s |
+| `r006a_slerp_r4_r3s` | Merge A: SLERP (`0.65·r004 + 0.35·r003s`) | **8.954B** | **0.8872** | 0.6488 *(100% sch)* | 0.4112 | 0.6454 | 0.6491 | 0.63 / 0.81 / 0.57s |
+| `r006b_ties_r4_r3s_anchor` | Merge B: Base-Anchored TIES (`0.65·Δr004 + 0.35·Δr003s`) | **8.954B** | 0.8821 | **0.6573** *(100% sch)* | 0.4082 | 0.6499 | 0.6492 | 0.61 / 0.79 / 0.53s |
+| **`r006c_linear_r4_base10`** | **Merge C: WiSE-FT (`0.90·r004 + 0.10·Base`)** | **8.954B** | 0.8782 | 0.6537 *(100% sch)* | **0.4274** *(100% sch!)* | **0.6501** | **0.6531** | **0.61 / 0.79 / 0.54s** |
+| `r003b_qwen35_4b_leaf3x_img` | Backup 4B Leaf-3× SFT `sft_v3_image_heavy` | **4.66B** | 0.8769 | 0.5724 | 0.3875 | 0.5882 | 0.6123 | **0.39 / 0.52 / 0.37s** |
+| `r004b_field_diff_rpo_4b` | Backup 4B Offline Near-Miss RPO *(negative ablation)* | **4.66B** | 0.8615 | 0.5709 | 0.3923 | 0.5856 | 0.6082 | 0.39 / 0.49 / 0.35s |
+
+*(See `docs/MERGE_AND_STAGE2_RESULTS.md` for full 9-layout breakdowns, first-principles merge math, and morning action plan.)*
 | *Ref: `Interfaze-1.1-Lite`* | *Organizer 27B FP8 baseline (benchmark target)* | *~27B* | *0.970* | *0.635* | *0.390* | *0.646* | — | *25.1s (35× slower)* |
 
 *(Updated live as each stage completes; final Sunday 15:30 IST submission run will mix in the 130 official practice records using our proven winning recipe while preserving our previous best submission on the leaderboard as backup.)*

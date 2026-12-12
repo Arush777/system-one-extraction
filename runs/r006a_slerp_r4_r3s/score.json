@@ -1,0 +1,79 @@
+{
+  "run": "r006a_slerp_r4_r3s",
+  "modalities": {
+    "text": {
+      "leaf_value_em": 0.8872,
+      "value_token_f1": 0.8923,
+      "schema_compliance": 1.0,
+      "hier_path_recall": 1.0,
+      "path_set_f1": 1.0,
+      "type_precision": 0.9231,
+      "strict_json_em": 0.0641,
+      "latency": {
+        "n": 30,
+        "api_errors": 0,
+        "batch_total_s": 3.57,
+        "mean_s": 0.119,
+        "single_req_s": 0.632,
+        "mean_out_tok": 110.8,
+        "max_out_tok": 141,
+        "over_5s": 0
+      }
+    },
+    "audio": {
+      "leaf_value_em": 0.4112,
+      "value_token_f1": 0.4972,
+      "schema_compliance": 0.8667,
+      "hier_path_recall": 0.7991,
+      "path_set_f1": 0.8163,
+      "type_precision": 0.8619,
+      "strict_json_em": 0.0667,
+      "latency": {
+        "n": 30,
+        "api_errors": 0,
+        "batch_total_s": 20.55,
+        "mean_s": 0.685,
+        "single_req_s": 0.566,
+        "mean_out_tok": 191.1,
+        "max_out_tok": 2048,
+        "over_5s": 0
+      }
+    },
+    "image": {
+      "leaf_value_em": 0.6488,
+      "value_token_f1": 0.6843,
+      "schema_compliance": 1.0,
+      "hier_path_recall": 0.9881,
+      "path_set_f1": 0.9811,
+      "type_precision": 0.9111,
+      "strict_json_em": 0.0547,
+      "latency": {
+        "n": 70,
+        "api_errors": 0,
+        "batch_total_s": 12.28,
+        "mean_s": 0.175,
+        "single_req_s": 0.812,
+        "mean_out_tok": 157.4,
+        "max_out_tok": 210,
+        "over_5s": 0
+      }
+    }
+  },
+  "aggregate_challenge_weighted": {
+    "leaf_value_em": 0.6454,
+    "value_token_f1": 0.6848,
+    "schema_compliance": 0.9774,
+    "hier_path_recall": 0.9579,
+    "path_set_f1": 0.956,
+    "type_precision": 0.9046
+  },
+  "aggregate_sob_weighted": {
+    "leaf_value_em": 0.8653,
+    "value_token_f1": 0.8737,
+    "schema_compliance": 0.9967,
+    "hier_path_recall": 0.9946,
+    "path_set_f1": 0.9947,
+    "type_precision": 0.9211
+  },
+  "value_accuracy_unweighted_mean": 0.6491
+}

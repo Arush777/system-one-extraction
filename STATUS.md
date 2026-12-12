@@ -3,19 +3,22 @@
 > [!IMPORTANT]
 > **3:30 PM IST SUNDAY (13 DEC) REMINDER:** Mix the 130 held-out practice records (`data/practice/*.jsonl`, `--allow-practice`) into our proven winning recipe (Leaf-Weighted SFT + Micro-Drills + Goldilocks GRPO) for the final submission run — while keeping our previous best model on the leaderboard as backup!
 
-_Last updated: 13 Dec 2026, 00:27 IST._
+_Last updated: 13 Dec 2026, 01:36 IST._
 
-## Right now (13 Dec, early morning)
-- **Modal H100s active (~$8 spent of $251):** `r004_qwen35_9b_grpo` (Goldilocks + 80-step DAPO/Dr. GRPO on 9B) and `r003b_qwen35_4b_leaf3x_img` (`Qwen3.5-4B` Leaf-3x SFT backup) running privately on Modal `/ckpt`. All HF uploads locked `private=True` until Arush approves submission.
+## Right now (13 Dec, 01:36 IST — Night Batch COMPLETE, Zero GPUs Running)
+- **All planned tonight runs finished cleanly and stopped for morning review.** Full Stage-2 & Merge analysis in `docs/MERGE_AND_STAGE2_RESULTS.md`; full end-to-end narrative in `docs/ARCHITECTURE_AND_STORY.md`. All checkpoints 100% PRIVATE on Modal `/ckpt`. (~$16–18 spent of $251 Modal credits; ~$233+ remaining!)
 
 ## Best model so far
-- **`r003s_soup_9b`** (`0.4 * r002 + 0.6 * r003`, `Qwen3_5ForCausalLM`, **8.954B STRICTLY ≤9B!**, Modal `/ckpt/r003s_soup_9b/merged`, PRIVATE):
-  - **TRUE Challenge Weighted (15.5/67.6/17.0): `0.6326`** *(+0.83 over `r003` / +1.87 over `r002` / **+9.06 pts over base!** — only 1.34 pts below 27B `Interfaze-1.1-Lite` at 35× faster speed!)*
-  - **Unweighted Mean: `0.6431`** · SOB Weighted: `0.8575`
-  - `text`: `0.8795` (100% schema, **0.55s**) · `image`: **`0.6292`** (+1.26 over `r003`, schema back to **98.51%**, **0.75s**) · `audio`: **`0.4205`** (+1.02 over `r003`, **0.53s**).
-- Runner-up: **`r003_qwen35_9b_leaf3x_img`** (8.954B, Modal `/ckpt/r003_qwen35_9b_leaf3x_img/merged`, PRIVATE): Challenge Weighted `0.6243`, Unweighted `0.6397` (`text` `0.8923` / `image` `0.6166` / `audio` `0.4103`).
-- Runner-up: **`r002_qwen35_9b_sft`** (`Arushhh/s1-extract-r002-9b`, **8.954B**, PRIVATE): Challenge Weighted `0.6139`, Unweighted `0.6304`.
-- Base baselines (`r001`): `Qwen3.5-9B` `0.5420` chal-weighted · `Qwen3.5-4B` (4.66B) `0.5180` · `Schematron-8B` `0.3778`.
+- **`r006c_linear_r4_base10`** (WiSE-FT Base-Anchor Soup: `0.90 * r004_grpo + 0.10 * Base Qwen3.5-9B`, **8.954B STRICTLY ≤9B**, Modal `/ckpt/r006c_linear_r4_base10/merged`, PRIVATE):
+  - **TRUE Challenge Weighted (15.5/67.6/17.0): `0.6501`** *(+0.76 over `r004`, +10.81 over base — **PASSED 27B `Interfaze-1.1-Lite` `0.646` by +0.41 pts at 35× faster speed!**)*
+  - **Unweighted Mean: `0.6531`** · **Schema Compliance: `130 / 130 = 100.0%` (ZERO schema failures across ALL 3 modalities!)**
+  - `image`: **`0.6537`** (+1.87 above `Interfaze-1.1-Lite` 63.5%, 70/70 schema) · `audio`: **`0.4274`** (+3.74 above `Interfaze-1.1-Lite` 39.0%, 30/30 schema, infinite loop killed: `max_out_tok 2048 → 407`) · `text`: `0.8782` (30/30 schema, minor -0.64 dip vs `r004`) · Latency: `0.61 / 0.79 / 0.54s`.
+- #2 Overall: **`r006b_ties_r4_r3s_anchor`** (Base-Anchored TIES `0.65·Δr004 + 0.35·Δr003s`, `d=0.85, s=0.90`, 8.954B, PRIVATE): Challenge Weighted **`0.6499`**, **#1 ALL-TIME `image = 0.6573`** (+2.23 above `Interfaze-1.1-Lite`, `narration_table 0.5498`), caveat: `audio 0.4082` (26/30 schema).
+- #3 Overall: **`r006a_slerp_r4_r3s`** (SLERP `0.65·r004 + 0.35·r003s`, 8.954B, PRIVATE): Challenge Weighted `0.6454`, `text 0.8872` / `image 0.6488` / `audio 0.4112`.
+- Stage-2 Online RL parent: **`r004_qwen35_9b_grpo`** (80-step GDPO/Dr. GRPO, 8.954B, PRIVATE): Challenge Weighted `0.6425` (`0.8846 / 0.6468 / 0.4046`).
+- Negative ablations (offline off-policy RPO): `r005` (9B) `0.6132` (-1.94), `r004b` (4B) `0.5856` (-0.26).
+- Backup 4B SFT: `r003b_qwen35_4b_leaf3x_img` (4.66B, PRIVATE): `0.5882` (-6.19 behind 9B best, 0.37–0.52s).
+- Base baselines (`r001`): `Qwen3.5-9B` `0.5420` · `Qwen3.5-4B` `0.5180` · `Schematron-8B` `0.3778`.
 
 ## Submissions on Interfaze
 | time | HF repo | dev scores (text/image/audio, speed) | leaderboard result |

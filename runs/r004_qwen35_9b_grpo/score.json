@@ -1,0 +1,79 @@
+{
+  "run": "r004_qwen35_9b_grpo",
+  "modalities": {
+    "text": {
+      "leaf_value_em": 0.8846,
+      "value_token_f1": 0.8897,
+      "schema_compliance": 1.0,
+      "hier_path_recall": 1.0,
+      "path_set_f1": 1.0,
+      "type_precision": 0.9231,
+      "strict_json_em": 0.0641,
+      "latency": {
+        "n": 30,
+        "api_errors": 0,
+        "batch_total_s": 3.59,
+        "mean_s": 0.12,
+        "single_req_s": 0.631,
+        "mean_out_tok": 110.7,
+        "max_out_tok": 141,
+        "over_5s": 0
+      }
+    },
+    "audio": {
+      "leaf_value_em": 0.4046,
+      "value_token_f1": 0.4891,
+      "schema_compliance": 0.8667,
+      "hier_path_recall": 0.7939,
+      "path_set_f1": 0.8125,
+      "type_precision": 0.8619,
+      "strict_json_em": 0.0667,
+      "latency": {
+        "n": 30,
+        "api_errors": 0,
+        "batch_total_s": 20.47,
+        "mean_s": 0.682,
+        "single_req_s": 0.566,
+        "mean_out_tok": 188.6,
+        "max_out_tok": 2048,
+        "over_5s": 0
+      }
+    },
+    "image": {
+      "leaf_value_em": 0.6468,
+      "value_token_f1": 0.6816,
+      "schema_compliance": 1.0,
+      "hier_path_recall": 0.9881,
+      "path_set_f1": 0.9811,
+      "type_precision": 0.9111,
+      "strict_json_em": 0.0547,
+      "latency": {
+        "n": 70,
+        "api_errors": 0,
+        "batch_total_s": 12.31,
+        "mean_s": 0.176,
+        "single_req_s": 0.81,
+        "mean_out_tok": 157.4,
+        "max_out_tok": 210,
+        "over_5s": 0
+      }
+    }
+  },
+  "aggregate_challenge_weighted": {
+    "leaf_value_em": 0.6425,
+    "value_token_f1": 0.6812,
+    "schema_compliance": 0.9774,
+    "hier_path_recall": 0.957,
+    "path_set_f1": 0.9554,
+    "type_precision": 0.9046
+  },
+  "aggregate_sob_weighted": {
+    "leaf_value_em": 0.8626,
+    "value_token_f1": 0.8709,
+    "schema_compliance": 0.9967,
+    "hier_path_recall": 0.9944,
+    "path_set_f1": 0.9946,
+    "type_precision": 0.9211
+  },
+  "value_accuracy_unweighted_mean": 0.6453
+}
