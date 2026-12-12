@@ -116,3 +116,53 @@ Format: `leaf_value_em(schema_passed)` out of `n`.
    - Run **160–200 steps of Online GDPO / Dr. GRPO** (proven `+0.99` in just 80 steps!) on our **970 fresh unseen `rl_fresh_pool.jsonl`** + `order_call` replay + audited long-context meetings (raising `max_prompt_len` to `10240`), then apply **WiSE-FT 10% base anchor / TIES** on top!
 3. **11:00 AM Check-In (Paid `gemini-3.5-flash`):** Generate ~100–150 brand-new unseen document layouts for private-test generalization insurance; verify stripped `8.954B` & FP8 rules; submit first safety entry only after Arush confirms.
 4. **15:30 IST Final Submission Run:** Mix the 130 practice records (`--allow-practice`) into our proven winning recipe (`Leaf-Weighted SFT + Online GDPO/Dr. GRPO + WiSE-FT Base-Anchored Merge`), keeping our previous best live on the leaderboard as backup.
+
+---
+
+## 5. First Principles & Research Papers Reference Guide (Every Method We Used)
+
+Every single post-training and merging move in this repo is grounded in a concrete failure mode and primary literature. *(All methods collapse into **ONE single standalone `8.954B` `model.safetensors` weight** before evaluation — zero runtime ensembling or adapters.)*
+
+### A. Stage-1 SFT & Token Credit Assignment (`r002`, `r003`)
+1. **High-Rank All-Linear LoRA**
+   - **Papers:** Hu et al., *LoRA: Low-Rank Adaptation of Large Language Models*, ICLR 2022 (`arXiv:2106.09685`); Thinking Machines Lab (Schulman et al.), *LoRA Without Regret* (Sep 2025).
+   - **Core Principle:** Adapting *all* linear projections (attention + MLP) at higher rank (`r=32, alpha=64`) with ~10× higher LR than full FT matches full-parameter SFT while staying memory-efficient; for Stage-2 RL, lower rank (`r=16`) + conservative LR (`2e-5`) acts as a natural regularizer against catastrophic forgetting.
+2. **Leaf-Value Weighted Cross-Entropy (`LeafWeightedSFTTrainer`, `3.0×` leaf vs `1.0×` syntax)**
+   - **Core Principle (Task-Specific First Principles):** Standard token-averaged SFT spends ~60–70% of its gradient on deterministic boilerplate schema keys, quotes, and braces (`"computed_figures":{"upi_debit_total":`), drowning out the ~30% of tokens that actually determine SOB `leaf_value_em` (numbers, dates, counts, strings, `null`s). Tracking exact JSON parser state token-by-token upweights value tokens `3×` while keeping `1×` on syntax (`+1.04 pts` in `r003`). *Trade-off observed:* mildly relaxes closing-brace EOF discipline (`}}}` on 1 record), cleanly fixed by Model Souping (`r003s`) and Stage-2 GRPO (`r004`).
+
+### B. Stage-2 Online Critic-Free RLVR (`r004` — Winning RL Paradigm)
+3. **Group Relative Policy Optimization (GRPO) & RLVR**
+   - **Papers:** Shao et al., *DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models*, Feb 2024 (`arXiv:2402.03300`); DeepSeek-AI, *DeepSeek-R1*, Jan 2025 (`arXiv:2501.12948`).
+   - **Core Principle:** Drops the memory-hungry PPO value/critic network by sampling a group of $G=8$ rollouts per prompt and computing each rollout's advantage relative to the group mean using a deterministic programmatic verifier (Draft-7 validator + exact Python SOB scorer).
+4. **Dr. GRPO (Removing Variance Blowup & Length Bias)**
+   - **Paper:** Liu et al., *Understanding R1-Zero-Like Training: A Critical Perspective*, Mar 2025 (`arXiv:2503.20783`).
+   - **Core Principle:** Vanilla GRPO divides advantage by group std $\sigma_r$ (exploding gradients on narrow-spread groups like `[0.85, 0.85, 0.86]`) and normalizes per-sequence (creating length bias on wrong answers). Setting `loss_type="dr_grpo"` and `scale_rewards=False` eliminates both pathologies.
+5. **DAPO Clip-Higher & Goldilocks Dynamic Sampling**
+   - **Paper:** Yu et al. (ByteDance Seed), *DAPO: An Open-Source LLM Reinforcement Learning System at Scale*, Mar 2025 (`arXiv:2503.14476`).
+   - **Core Principle:** Asymmetric PPO clipping (`epsilon_low=0.20, epsilon_high=0.28`) lets low-probability *correct* numeric tokens rise without premature clipping, while Dynamic/Goldilocks filtering (`filter_goldilocks.py`) strips out `1.00` always-perfect prompts so every RL step trains on non-zero-variance groups (`frac_reward_zero_std = 0`).
+6. **GDPO Decoupled Multi-Reward Optimization**
+   - **Paper:** Liu et al. (NVIDIA Research), *GDPO: Group reward-Decoupled Normalization Policy Optimization for Multi-reward RL Optimization*, Jan 2026 (`arXiv:2601.05242`).
+   - **Core Principle:** Summing heterogeneous rewards (schema validity + leaf exact match + numeric closeness) before group centering lets a coarse schema-pass bonus drown out fine-grained leaf accuracy differences. Decoupling `schema_gate` (`0.35`), `leaf_em` (`1.00`), and smooth dense `numeric_prox` (`0.25`, $e^{-20\cdot\text{rel\_err}}$) pushed `r004` to `100%` image/text schema and `0.6468` image in just 80 steps.
+7. **Programmatic Verifiable Document Extraction Precedents**
+   - **Papers:** *Extract-0* (`arXiv:2509.22906`, Sep 2025); AllenAI, *olmOCR 2* (`arXiv:2510.19817`, Oct 2025).
+   - **Core Principle:** Compact ≤9B models match or beat much larger frontier models on document extraction when paired with deterministic programmatic unit-test verifiers and RLVR.
+
+### C. Stage-2 Offline Preference Optimization (`r005` 9B & `r004b` 4B — Controlled Negative Ablation)
+8. **DPO + RPO SFT Anchor**
+   - **Papers:** Rafailov et al., *Direct Preference Optimization: Your Language Model is Secretly a Reward Model*, NeurIPS 2023 (`arXiv:2305.18290`); Pang et al. (Meta FAIR), *Iterative Reasoning Preference Optimization* (RPO), Apr 2024 (`arXiv:2404.19733`); Xiong et al., *A Minimalist Approach to LLM Reasoning: from Rejection Sampling to Reinforce*, Apr 2025 (`arXiv:2504.11343`).
+   - **Core Principle & Empirical Lesson:** In theory, pairing GT $y^+$ against a near-miss $y^-$ cancels shared JSON syntax tokens inside $\log\pi(y^+) - \log\pi(y^-)$, while adding $-\alpha \log\pi(y^+)$ (RPO) prevents `chosen` collapse. **Our controlled ablation at both 9B (`-1.94 pts`) and 4B (`-0.26 pts`) proved a sharp failure mode:** when `0%` of $y^+$ samples are on-policy (all from exact Python GT), DPO maximizes margin (`+8.75`) by pushing down the model's own on-policy extraction probabilities (`logps/rejected = -70`), hurting generalization relative to 100% on-policy GRPO (`+2.93 pts` gap).
+
+### D. Weight-Space Model Merging (Offline Single-Weight Collapse — `r003s`, `r006a`, `r006b`, `r006c`)
+9. **Model Soups (Linear Weight Interpolation — `r003s`)**
+   - **Paper:** Wortsman et al., *Model Soups: Averaging Weights of Multiple Fine-Tuned Models Improves Accuracy without Increasing Inference Time*, ICML 2022 (`arXiv:2203.05482`).
+   - **Core Principle:** Fine-tuned checkpoints initialized from the same pretrained model lie in the same linear mode-connected loss basin; averaging weights (`0.4·r002 + 0.6·r003`) combines complementary strengths (brace discipline + leaf precision) into **one single checkpoint** at zero inference cost (`+0.83 pts`).
+10. **WiSE-FT (Pretrained Zero-Shot Weight-Space Ensembling — `r006c`, #1 Overall `0.6501` & `130/130` Schema!)**
+    - **Paper:** Wortsman et al., *Robust Fine-Tuning of Zero-Shot Models*, CVPR 2022 (`arXiv:2109.01903`).
+    - **Core Principle:** Interpolating a fine-tuned/RL checkpoint back toward its pretrained zero-shot anchor ($W = (1-\lambda)W_{\text{ft}} + \lambda W_{\text{base}}$ with $\lambda = 0.10$) dramatically improves OOD robustness **and often improves in-distribution accuracy too** by regularizing over-sharpened logits. On our benchmark, `0.90·r004 + 0.10·Base` restored pretrained long-context stability (`meeting/ami`: `11/15 → 15/15` schema, `+4.57%`, killed all `2048`-token repetition loops!) **and** boosted 4/5 `image` layouts (`0.6468 → 0.6537`), hitting `130/130` schema compliance in **one single `8.954B` weight**.
+11. **SLERP (Spherical Linear Interpolation — `r006a`)**
+    - **Paper:** Shoemake, *Animating Rotation with Quaternion Curves*, SIGGRAPH 1985 (weight-space adoption via `mergekit`).
+    - **Core Principle:** Interpolates along the hypersphere connecting two weight vectors so layer norms do not shrink when checkpoints diverge angularly (`+0.29 pts` over `r004`, best `text` at `0.8878`), though without a base anchor it cannot undo shared long-context forgetting.
+12. **TIES-Merging & Multi-Domain Task-Vector Merging (`r006b`, #1 `image` `0.6573`!)**
+    - **Papers:** Yadav et al., *TIES-Merging: Resolving Interference When Merging Models*, NeurIPS 2023 (`arXiv:2306.01708`); Yu et al., *Language Models are Super Mario* (DARE), ICML 2024 (`arXiv:2311.03099`); *To Mix or To Merge: Toward Multi-Domain Reinforcement Learning for Large Language Models*, Feb 2026 (`arXiv:2602.12566`).
+    - **Core Principle:** Treats each fine-tuned model as a task vector $\Delta W_k = W_k - W_{\text{base}}$, trims low-magnitude noise (`density=0.85`), resolves sign conflicts by majority election, and averages agreeing deltas. Denoising the bottom 15% of task-vector noise pushed `image` to an all-time high **`0.6573`** (`narration_table +3.06%`), while our comparison against `r006c` showed that TIES's disjoint-mean denominator diluted the base anchor on `meeting/ami` — motivating a lower `scale` (`0.82–0.85`) or combining TIES + 10% WiSE-FT anchor tomorrow morning!
+
