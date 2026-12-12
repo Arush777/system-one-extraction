@@ -23,6 +23,26 @@
 | *4B Backup track:* `r004b` | `Qwen3.5-4B` Offline Field-Diff RPO *(replicated negative ablation)* | 4.66B | 0.8615 | 0.5709 | 0.3923 | **0.5856** *(-0.26)* | 0.6082 | 90.6% (118) | 0.39 / 0.49 / 0.35s |
 | *Target:* `Interfaze-1.1-Lite` | Organizer 27B FP8 reference model | ~27B | *0.970* | *0.635* | *0.390* | *0.646* | — | — | *25.1s (35× slower)* |
 
+### Current Champion Spotlight: `r006c_linear_r4_base10` (One Single Standalone `8.954B` Weight)
+- **Physical artifact (strict single-weight invariant):** `/ckpt/r006c_linear_r4_base10/merged` contains **one single `model.safetensors` (`16.7 GiB`, `8,953,803,264` bf16 params = `8.954B`, `Qwen3_5ForCausalLM`)** + standard HF config/tokenizer files — zero runtime adapters, zero routers, zero ensembles, zero custom inference code. Evaluated natively by stock `vLLM` (`temperature=0`, `max_tokens=2048`, `enable_thinking=False`, `use_structured_decoding=False`) across all 130 records.
+- **Exact Lineage (`4-step recipe → 1 single weight`):**
+  1. `r002` (uniform LoRA `r=32` SFT on audited `sft_v1`) + `r003` (Leaf-3× weighted LoRA SFT on `sft_v3_image_heavy`) → **`r003s`** linear soup (`0.4·r002 + 0.6·r003`, `0.6326`).
+  2. **`r004`** (80-step Online Goldilocks GDPO / Dr. GRPO from `r003s`, `KL=0.004`, `0.6425`).
+  3. **`r006c`** (WiSE-FT offline weight-space interpolation: `0.90·W_r004 + 0.10·W_base` → **`0.6501`** Challenge Weighted, **`0.6531`** Unweighted Mean, **`0.54–0.79s`** latency — `+0.41 pts` ahead of 27B `Interfaze-1.1-Lite` at 35× faster speed).
+- **Schema Compliance Progression (Only Model to Hit `130 / 130 = 100.0%`):**
+
+| Model (Single 8.954B Weight) | `text` (30) | `image` (70) | `audio` (30) | **Total (130)** |
+|---|---:|---:|---:|---:|
+| Base `Qwen3.5-9B` | 30/30 | 67/70 | 28/30 | 125/130 (96.2%) |
+| `r002` SFT (uniform) | 30/30 | 69/70 | 29/30 | 128/130 (98.5%) |
+| `r003` Leaf-3× SFT | 30/30 | 68/70 | 26/30 | 124/130 (95.4%) |
+| `r003s` Soup (`0.4·r002 + 0.6·r003`) | 30/30 | 69/70 | 26/30 | 125/130 (96.2%) |
+| `r004` Online GDPO / Dr. GRPO | 30/30 | **70/70** | 26/30 | 126/130 (96.9%) |
+| `r005` Offline RPO *(negative ablation)* | 30/30 | **70/70** | 27/30 | 127/130 (97.7%) |
+| `r006a` SLERP (`0.65·r004 + 0.35·r003s`) | 30/30 | **70/70** | 26/30 | 126/130 (96.9%) |
+| `r006b` Base-Anchored TIES (`s=0.90`) | 30/30 | **70/70** | 26/30 | 126/130 (96.9%) |
+| **`r006c` WiSE-FT (`0.90·r004 + 0.10·Base`)** | **30/30** | **70/70** | **30/30** | **130/130 (100.0%)** |
+
 ### Honest Gaps & Caveats First (What Still Needs Work Tomorrow Morning)
 1. **Only `+0.41 pts` above `Interfaze-1.1-Lite` on pure val accuracy (`0.6501` vs `0.646`):** We passed it, and we are ~35× faster (`0.54–0.79s` vs `25.1s`), but `+0.41 pts` on 130 dev records is a thin margin — we want **`0.67–0.69+`** tomorrow for a comfortable safety cushion on the hidden private test set.
 2. **`meeting / ami` is STILL below base (`0.1640` vs `0.2037`, `-3.97%`):** `r006c` cut the forgetting gap in half (`0.1183 → 0.1640`) and brought schema compliance to **15/15 (100%)**, killing all infinite loops — but base `Qwen3.5-9B` still extracts slightly cleaner open-ended phrases on AMI (`0.2037`). Our 74 freshly distilled `MeetingBank` records (`data/synthetic/meetingbank_27b_v1.jsonl`) are ready to close this tomorrow morning!
