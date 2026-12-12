@@ -34,14 +34,21 @@ Our `r006c` (`0.6501`) has two concrete ceilings left: **(a)** noisy one-shot ar
     - **Key & syntax tokens** receive **ONLY the decoupled `schema_gate` advantage** (zero cross-field gradient leakage onto braces!).
   - Turns every single rollout from 1 noisy scalar into **10–20 noiseless field-level RL rewards**.
 
-### Upgrade 2: System-2 → System-1 Unseen-Layout Distillation (`$300` Google AI Studio)
+### Upgrade 2: System-2 → System-1 Unseen-Layout Distillation (`$300` Google AI Studio — **`gemini-4-neon` Verified Live!**)
+- **Verified Live API Models (checked 13 Dec 02:06 IST via `/v1beta/models` with `GEMINI_API_KEY`):**
+  - **Tier 1 (Gold System-2 Teacher — #1 on Live Leaderboard at `89.8%`: `100.0% text / 99.3% image / 42.2% audio`!):** **`gemini-4-neon`** (also available: `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen`).
+  - **Tier 2 (Fast High-Volume / Cross-Check Flash Teachers):** **`gemini-3.8-flash`**, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`.
 - **Latest Papers:**
   - *Distilling System 2 into System 1* (Yu et al., NeurIPS, `arXiv:2407.06023`) & *RLVR vs. Distillation* (2025–2026): RLVR sharpens `pass@1` on skills already inside the base distribution, whereas **System-2 teacher distillation** expands capability onto genuinely *new* document layouts and long-context comprehension.
-- **How to spend `$300` Google AI Studio (`gemini-3.5-flash` = `1.000 text / 0.940 image`) at 11:00 AM:**
-  - Generate **350–500 brand-new unseen layouts** with full internal thinking (`max_tokens=16384`) + double-answer self-consistency + strict anti-leakage audit:
-    - **200+ Unseen `image` OCR Layouts:** medical bills / pathology reports, shipping & customs manifests, commercial leases/contracts, financial balance sheets / earnings tables, payroll slips, multi-tax retail receipts, plus noisy bank statements with **superscript OCR glitches (`249,8⁵7.51`) & `DD/MM/YYYY` dates**.
-    - **150+ Long-Context `audio` Meetings (`8K–48K` chars):** `MeetingBank` / `QMSum` / synthetic multi-speaker product design meetings (zero AMI overlap) with nested open-ended arrays + concise phrase extraction.
-    - **100+ Unseen `text` Threads:** multi-party legal/procurement/HR email threads with amendments and computed figures.
+- **Exact `$300` Google AI Studio Distillation Recipe (starts immediately once paid credits unlock at 11:00 AM):**
+  - **Two-Teacher Cross-Verified Pipeline (Zero Hallucinations):**
+    1. Generate **~400–500 brand-new unseen document layouts** using **`gemini-3.8-flash`** for fast schema/document synthesis (enforcing strict anti-leakage: zero `"e.g."` / GT strings inside schema descriptions) + **`gemini-4-neon` (`max_tokens=16384`)** as the gold System-2 extractor!
+    2. For numeric/factual fields, run **cross-model or 2-pass self-consistency** (`gemini-4-neon` vs `gemini-3.8-flash` or Python `Decimal` verification where applicable), strip all internal thinking tokens, validate strictly against Draft-7, and run an independent subagent audit before training!
+    3. **Target unseen-layout mix (matching true `67.6% image / 17.0% audio / 15.5% text` challenge weights):**
+       - **250+ Unseen `image` OCR Layouts:** medical bills / pathology reports, shipping & customs manifests, commercial leases/contracts, quarterly financial balance sheets / earnings tables, payroll slips, multi-tax retail receipts, plus noisy OCR bank statements with **superscript OCR glitches (`249,8⁵7.51`) & `DD/MM/YYYY` dates**.
+       - **150+ Long-Context `audio` Meetings (`8K–48K` chars):** `MeetingBank` / `QMSum` / synthetic multi-speaker product/design reviews (0% AMI overlap) extracted by **`gemini-4-neon`** (`42.2%` audio leader!) to crush our remaining `meeting/ami` gap (`0.164 → 0.25+`).
+       - **100+ Unseen `text` Threads:** multi-party legal/procurement/HR email threads with amendments and computed figures.
+  - **Cost safety:** Monitor API spend closely on `gemini-4-neon` (use `gemini-3.8-flash` for bulk drafting/easy schemas and reserve `gemini-4-neon` for the high-leverage gold extraction passes so we stay well inside `$300` with plenty of headroom!).
 
 ### Upgrade 3: WiSE-FT + TIES Hybrid Single-Weight Merging (`arXiv:2109.01903` + `arXiv:2306.01708` + `arXiv:2602.12566`)
 - Tonight proved **TIES (`r006b`)** won `image` (**`0.6573`**, denoising the bottom 15% of task-vector noise) while **WiSE-FT (`r006c`)** won `audio` (**`0.4274`**, `130/130` schema via a uniform 10% base anchor).
