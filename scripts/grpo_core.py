@@ -39,6 +39,69 @@ def flatten_leaves(value: Any, prefix: str = "") -> dict[str, Any]:
     return out
 
 
+def score_components(raw_text: str, schema: dict, gt: dict) -> tuple[float, float, float]:
+    """GDPO-style decoupled reward components: (schema_gate, leaf_em, numeric_proximity).
+
+    Decoupling prevents schema-pass bonus from drowning out fine-grained leaf accuracy
+    differences within a group, while `numeric_proximity` gives a smooth gradient hill
+    for System-1 arithmetic before exact match is achieved.
+    """
+    import math
+
+    cand = extract_json(raw_text)
+    if not isinstance(cand, dict):
+        return (-1.0, 0.0, 0.0)
+
+    try:
+        Draft7Validator(schema).validate(cand)
+        schema_ok = True
+    except Exception:
+        schema_ok = False
+
+    if not schema_ok:
+        req = set(schema.get("required") or [])
+        key_recall = (len(req & set(cand.keys())) / len(req)) if req else 0.0
+        return (round(-0.80 + 0.30 * key_recall, 4), 0.0, 0.0)
+
+    g_flat = flatten_leaves(gt)
+    p_flat = flatten_leaves(cand)
+    if not g_flat:
+        return (1.0, 1.0, 1.0)
+
+    exact = 0
+    num_total = 0
+    num_prox_sum = 0.0
+    for path, gv in g_flat.items():
+        pv = p_flat.get(path, "__MISSING__")
+        is_num_gt = isinstance(gv, (int, float)) and not isinstance(gv, bool)
+        is_num_pv = isinstance(pv, (int, float)) and not isinstance(pv, bool)
+        if is_num_gt:
+            num_total += 1
+            if is_num_pv:
+                if pv == gv:
+                    exact += 1
+                    num_prox_sum += 1.0
+                else:
+                    denom = max(abs(float(gv)), 1.0)
+                    rel_err = abs(float(pv) - float(gv)) / denom
+                    # Smooth dense shaping: 1% err -> 0.82, 5% err -> 0.37, 20% err -> 0.02
+                    num_prox_sum += math.exp(-20.0 * min(rel_err, 5.0))
+        elif isinstance(gv, bool):
+            if isinstance(pv, bool) and pv == gv:
+                exact += 1
+        else:
+            if pv == gv:
+                exact += 1
+
+    leaf_em = exact / len(g_flat)
+    num_prox = (num_prox_sum / num_total) if num_total > 0 else leaf_em
+
+    stripped = raw_text.strip()
+    is_clean = stripped.startswith("{") and stripped.endswith("}") and "```" not in stripped
+    schema_score = 1.0 if is_clean else 0.85
+    return (round(schema_score, 4), round(leaf_em, 4), round(num_prox, 4))
+
+
 def score_single_completion(raw_text: str, schema: dict, gt: dict) -> float:
     """Deterministic SOB-aligned verifiable reward in [-1.0, +1.05]."""
     cand = extract_json(raw_text)
@@ -143,12 +206,17 @@ def train_grpo(
     print(f"[grpo] {len(ds_rows)} RL prompts ready (from {len(records)} input records)", flush=True)
     ds = Dataset.from_list(ds_rows)
 
-    def sob_reward_func(completions: list[str], schema_json: list[str], gt_json: list[str], **kwargs) -> list[float]:
-        rewards = []
-        for comp, sj, gj in zip(completions, schema_json, gt_json):
-            text = comp[0]["content"] if isinstance(comp, list) and comp else str(comp)
-            rewards.append(score_single_completion(text, json.loads(sj), json.loads(gj)))
-        return rewards
+    def _comp_text(comp):
+        return comp[0]["content"] if isinstance(comp, list) and comp else str(comp)
+
+    def schema_gate_reward(completions: list[str], schema_json: list[str], gt_json: list[str], **kwargs) -> list[float]:
+        return [score_components(_comp_text(c), json.loads(sj), json.loads(gj))[0] for c, sj, gj in zip(completions, schema_json, gt_json)]
+
+    def leaf_em_reward(completions: list[str], schema_json: list[str], gt_json: list[str], **kwargs) -> list[float]:
+        return [score_components(_comp_text(c), json.loads(sj), json.loads(gj))[1] for c, sj, gj in zip(completions, schema_json, gt_json)]
+
+    def numeric_prox_reward(completions: list[str], schema_json: list[str], gt_json: list[str], **kwargs) -> list[float]:
+        return [score_components(_comp_text(c), json.loads(sj), json.loads(gj))[2] for c, sj, gj in zip(completions, schema_json, gt_json)]
 
     grpo_kwargs: dict[str, Any] = dict(
         output_dir=out_dir,
@@ -168,6 +236,7 @@ def train_grpo(
         epsilon_high=0.28,
         loss_type="dr_grpo",
         scale_rewards=False,
+        reward_weights=[0.35, 1.0, 0.25],
         mask_truncated_completions=True,
         bf16=True,
         tf32=True,
@@ -193,12 +262,13 @@ def train_grpo(
         target_modules="all-linear",
         task_type="CAUSAL_LM",
     )
-    if "exclude_modules" in inspect.signature(LoraConfig.__init__).parameters:
+    has_vision = any("visual" in n or "vision" in n for n, _ in model.named_modules())
+    if has_vision and "exclude_modules" in inspect.signature(LoraConfig.__init__).parameters:
         peft_kwargs["exclude_modules"] = r".*(visual|vision_tower|vision_model|multi_modal_projector).*"
     peft_cfg = LoraConfig(**peft_kwargs)
     trainer = GRPOTrainer(
         model=model,
-        reward_funcs=[sob_reward_func],
+        reward_funcs=[schema_gate_reward, leaf_em_reward, numeric_prox_reward],
         args=cfg,
         train_dataset=ds,
         processing_class=tok,

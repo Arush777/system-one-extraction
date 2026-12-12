@@ -19,7 +19,7 @@ SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 app = modal.App("s1-grpo")
 image = (
     modal.Image.debian_slim(python_version="3.12")
-    .pip_install("torch", "transformers", "trl", "peft", "datasets", "accelerate", "vllm", "pillow", "jsonschema", "huggingface_hub[hf_transfer]")
+    .pip_install("vllm>=0.34.0,<0.36.0", "transformers", "trl", "peft", "datasets", "accelerate", "pillow", "jsonschema", "huggingface_hub[hf_transfer]")
     .env({"HF_HUB_ENABLE_HF_TRANSFER": "1"})
     .add_local_dir(str(SCRIPTS), remote_path="/root/scripts")
 )
