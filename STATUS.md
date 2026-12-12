@@ -26,13 +26,13 @@ _Last updated: 13 Dec 2026, 01:36 IST._
 | time | HF repo | dev scores (text/image/audio, speed) | leaderboard result |
 |---|---|---|---|
 
-## Credits used
-| service | used | of | notes |
+## Credits used (Verified 13 Dec 01:50 IST — 0 Active GPUs / 0 Running Containers!)
+| service | used (est. upper bound) | of | notes |
 |---|---|---|---|
-| Modal | $0 | $251 (showing since 12 Dec evening) | payment method not added; banner says it unlocks the $30/mo free tier; check the $251 works with a tiny job |
-| Jarvislabs | $0 | $300 expected (attendee credit) | account not set up yet; wallet at zero deletes all data |
-| Google AI Studio | – | – | for synthetic data / teacher |
-| EvalRouter | – | $5 shown | |
+| **Modal** (`arushsharma536`) | **~$20.65** *(~$17.15 last 24 apps + ~$3.50 earlier r001/r002)* | **$251.00** *(~$230.35 left + $250 event credit at check-in)* | Verified via `modal app list` + `modal container list`: **0 active apps, 0 running containers**. Breakdown of last 24 apps (4.25 H100-hrs @ $3.95/hr): `s1-train` (2 runs, 96.6m, ~$6.36), `s1-dpo` (2 runs, 54.6m, ~$3.59), `s1-grpo` (2 runs, 34.4m, ~$2.26), `s1-eval` (9 runs, 27.5m, ~$1.81), `s1-gen-meeting-27b` (2 runs, 24.0m, ~$1.58), `s1-rollout-dpo` (2 runs, 10.3m, ~$0.68), `s1-goldilocks` (1 run, 7.7m, ~$0.51), `s1-soup` CPU (4 runs, 17.8m, ~$0.36). *(True bill is slightly lower since image-build minutes don't bill H100.)* |
+| Jarvislabs | $0.00 | $300 expected (attendee credit) | Not used tonight; unlocks at 11:00 AM check-in |
+| Google AI Studio | $0.00 (free tier) | $300 expected (attendee credit) | Free tier hit ~20 RPD cap; paid credits unlock at 11:00 AM check-in |
+| EvalRouter | $0.00 | $5.00 shown | Untouched |
 
 ## Setup checklist (Arush)
 - [x] Modal: payment method added + `modal setup` (`arushsharma536`) + `huggingface` secret created
