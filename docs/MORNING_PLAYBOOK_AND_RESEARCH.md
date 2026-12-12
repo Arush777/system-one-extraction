@@ -48,7 +48,15 @@ Our `r006c` (`0.6501`) has two concrete ceilings left: **(a)** noisy one-shot ar
        - **250+ Unseen `image` OCR Layouts:** medical bills / pathology reports, shipping & customs manifests, commercial leases/contracts, quarterly financial balance sheets / earnings tables, payroll slips, multi-tax retail receipts, plus noisy OCR bank statements with **superscript OCR glitches (`249,8⁵7.51`) & `DD/MM/YYYY` dates**.
        - **150+ Long-Context `audio` Meetings (`8K–48K` chars):** `MeetingBank` / `QMSum` / synthetic multi-speaker product/design reviews (0% AMI overlap) extracted by **`gemini-4-neon`** (`42.2%` audio leader!) to crush our remaining `meeting/ami` gap (`0.164 → 0.25+`).
        - **100+ Unseen `text` Threads:** multi-party legal/procurement/HR email threads with amendments and computed figures.
-  - **Cost safety:** Monitor API spend closely on `gemini-4-neon` (use `gemini-3.8-flash` for bulk drafting/easy schemas and reserve `gemini-4-neon` for the high-leverage gold extraction passes so we stay well inside `$300` with plenty of headroom!).
+  - **Exact Verified Pricing & Free-Tier Availability (checked 13 Dec 02:12 IST):**
+    | Model ID | Free Tier? | Paid Input ($/1M) | Paid Output incl. Thinking ($/1M) | Est. Cost for 500 Docs (~4K in / 4K out each) |
+    |---|---|---:|---:|---:|
+    | **`gemini-4-neon`** | **No (Paid only)** | $3.00 | $15.00 | **~$36.00** (12% of $300 credit) |
+    | **`gemini-4-hydrogen`** | Yes (tight RPD; hit 429 on `_smoke_g4h`) | $1.50 | $7.50 | ~$18.00 (6% of $300 credit) |
+    | **`gemini-3.8-flash`** | Yes (tight RPD; check quota @ 09:30) | **$0.75** *(Dec promo)* | **$3.75** *(Dec promo)* | **~$9.00** (3% of $300 credit!) |
+  - **Bottom-line execution rule:**
+    - **09:30 AM (Pre-check-in, `$0` API spend):** Don't rely on free-tier `gemini-4-neon` (it is paid-only). Check `gemini-3.8-flash` free-tier quota for a small free seed batch (~20–50 unseen docs) while Modal runs our `0.90·r006b + 0.10·Base` merge & `TLCA-GRPO` + `Qwen3.5-27B-FP8` (already cached on Modal, `$0.30`/100 docs, zero rate limits!).
+    - **11:00 AM (`$300` Paid AI Studio unlocks):** Immediately fire the full parallel **500-doc unseen-layout wave** (`gemini-3.8-flash` synthesis `~$9` + `gemini-4-neon` gold System-2 extraction `~$36` = **`~$45` total out of `$300`**, leaving `$255` untouched!).
 
 ### Upgrade 3: WiSE-FT + TIES Hybrid Single-Weight Merging (`arXiv:2109.01903` + `arXiv:2306.01708` + `arXiv:2602.12566`)
 - Tonight proved **TIES (`r006b`)** won `image` (**`0.6573`**, denoising the bottom 15% of task-vector noise) while **WiSE-FT (`r006c`)** won `audio` (**`0.4274`**, `130/130` schema via a uniform 10% base anchor).
