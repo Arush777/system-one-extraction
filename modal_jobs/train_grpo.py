@@ -45,6 +45,7 @@ def run_grpo(
     max_prompt_len: int,
     beta: float,
     run_name: str,
+    use_tlca: bool = False,
 ):
     import sys
     sys.path.insert(0, "/root/scripts")
@@ -60,6 +61,7 @@ def run_grpo(
         num_generations=num_generations,
         max_prompt_len=max_prompt_len,
         beta=beta,
+        use_tlca=use_tlca,
         hub_repo=hub_repo,
         run_name=run_name,
     )
@@ -79,9 +81,10 @@ def main(
     max_prompt_len: int = 4096,
     beta: float = 0.01,
     run_name: str = "grpo",
+    use_tlca: bool = False,
 ):
     with open(records_file) as f:
         records = [json.loads(line) for line in f if line.strip()]
-    print(f"{len(records)} RL records -> {base_model} (steps={max_steps}, K={num_generations})")
-    res = run_grpo.remote(records, base_model, hub_repo, max_steps, lr, lora_r, num_generations, max_prompt_len, beta, run_name)
+    print(f"{len(records)} RL records -> {base_model} (steps={max_steps}, K={num_generations}, use_tlca={use_tlca})")
+    res = run_grpo.remote(records, base_model, hub_repo, max_steps, lr, lora_r, num_generations, max_prompt_len, beta, run_name, use_tlca)
     print(json.dumps(res, indent=2, default=str))

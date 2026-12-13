@@ -5,19 +5,17 @@
 >
 > **HARD INVARIANT (SINGLE-WEIGHT ONLY):** Every reported score MUST come from **ONE single merged standalone ≤9.00B checkpoint** (`model.safetensors` loaded natively by stock vLLM across all 3 modalities — zero runtime ensembling, zero routing, zero multi-adapter switching, zero cherry-picking modality scores across different models).
 
-_Last updated: 13 Dec 2026, 01:36 IST._
+_Last updated: 13 Dec 2026, 10:46 IST._
 
-## Right now (13 Dec, 01:36 IST — Night Batch COMPLETE, Zero GPUs Running)
-- **All planned tonight runs finished cleanly and stopped for morning review.** Full Stage-2 & Merge analysis in `docs/MERGE_AND_STAGE2_RESULTS.md`; full end-to-end narrative in `docs/ARCHITECTURE_AND_STORY.md`. All checkpoints 100% PRIVATE on Modal `/ckpt`. (~$16–18 spent of $251 Modal credits; ~$233+ remaining!)
+## Right now (13 Dec, 10:46 IST — Pre-Check-In Steps 1 & 2 Complete, 0 Active GPUs)
+- **Step 1 (`r006d_wise_ties_9b`) & Step 2 (`meetingbank_27b_clean_v1.jsonl` audit: 70/74 clean)** finished cleanly. Ready for Arush's go-ahead on Step 3 (`r007_tlca_grpo_9b`) + 11:00 AM check-in Q&A / paid AI Studio unlock.
 
 ## Best model so far
-- **`r006c_linear_r4_base10`** (WiSE-FT Base-Anchor Soup: `0.90 * r004_grpo + 0.10 * Base Qwen3.5-9B`, **8.954B STRICTLY ≤9B**, Modal `/ckpt/r006c_linear_r4_base10/merged`, PRIVATE):
-  - **TRUE Challenge Weighted (15.5/67.6/17.0): `0.6501`** *(+0.76 over `r004`, +10.81 over base — **PASSED 27B `Interfaze-1.1-Lite` `0.646` by +0.41 pts at 35× faster speed!**)*
-  - **Unweighted Mean: `0.6531`** · **Schema Compliance: `130 / 130 = 100.0%` (ZERO schema failures across ALL 3 modalities!)**
-  - `image`: **`0.6537`** (+1.87 above `Interfaze-1.1-Lite` 63.5%, 70/70 schema) · `audio`: **`0.4274`** (+3.74 above `Interfaze-1.1-Lite` 39.0%, 30/30 schema, infinite loop killed: `max_out_tok 2048 → 407`) · `text`: `0.8782` (30/30 schema, minor -0.64 dip vs `r004`) · Latency: `0.61 / 0.79 / 0.54s`.
-- #2 Overall: **`r006b_ties_r4_r3s_anchor`** (Base-Anchored TIES `0.65·Δr004 + 0.35·Δr003s`, `d=0.85, s=0.90`, 8.954B, PRIVATE): Challenge Weighted **`0.6499`**, **#1 ALL-TIME `image = 0.6573`** (+2.23 above `Interfaze-1.1-Lite`, `narration_table 0.5498`), caveat: `audio 0.4082` (26/30 schema).
-- #3 Overall: **`r006a_slerp_r4_r3s`** (SLERP `0.65·r004 + 0.35·r003s`, 8.954B, PRIVATE): Challenge Weighted `0.6454`, `text 0.8872` / `image 0.6488` / `audio 0.4112`.
-- Stage-2 Online RL parent: **`r004_qwen35_9b_grpo`** (80-step GDPO/Dr. GRPO, 8.954B, PRIVATE): Challenge Weighted `0.6425` (`0.8846 / 0.6468 / 0.4046`).
+- **`r006d_wise_ties_9b`** (Single `8.954B` weight: `0.90·r006b_ties + 0.10·Base`, Modal `/ckpt/r006d_wise_ties_9b/merged`, PRIVATE):
+  - **TRUE Challenge Weighted (15.5/67.6/17.0): `0.6530`** *(+0.29 over `r006c`, **+0.70 pts ABOVE 27B `Interfaze-1.1-Lite` `0.646`** at 35× faster speed!)*
+  - `image`: **`0.6646`** (**+2.96 pts ABOVE `Interfaze-1.1-Lite` 63.5%**, 70/70 schema, `strict_json_em 8.46%`, new bests on `narration_table 0.5531`, `debit_credit_cols 0.5653`, `classic_gst 0.8325`!) · `text`: `0.8744` (30/30 schema) · `audio`: `0.4045` (**caveat:** `meeting/ami` dropped to `10/15` schema, `0.1169` — TIES pruning clipped long-context stop weights; `order_call` recovered `+1.78%` to `0.5885`).
+- **Safest `130/130` Schema Champion (`#2` by only 0.29 pts):** **`r006c_linear_r4_base10`** (`0.90·r004 + 0.10·Base`, **8.954B**, PRIVATE): **Challenge Weighted `0.6501`**, **Unweighted Mean `0.6531`**, **`130/130 = 100.0%` schema** (`image 0.6537`, `audio 0.4274` 30/30 schema / 0 infinite loops, `text 0.8782`, `0.54–0.79s`).
+- #3: **`r006b_ties_r4_r3s_anchor`** (`0.6499`, `image 0.6573`) · #4: **`r006a_slerp_r4_r3s`** (`0.6454`) · Stage-2 RL: **`r004_qwen35_9b_grpo`** (`0.6425`).
 - Negative ablations (offline off-policy RPO): `r005` (9B) `0.6132` (-1.94), `r004b` (4B) `0.5856` (-0.26).
 - Backup 4B SFT: `r003b_qwen35_4b_leaf3x_img` (4.66B, PRIVATE): `0.5882` (-6.19 behind 9B best, 0.37–0.52s).
 - Base baselines (`r001`): `Qwen3.5-9B` `0.5420` · `Qwen3.5-4B` `0.5180` · `Schematron-8B` `0.3778`.
