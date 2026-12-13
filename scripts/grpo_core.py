@@ -247,9 +247,10 @@ def build_tlca_token_advantages(
         is_m = is_meetings[g_start]
         g_flat = flatten_leaves(gt)
 
-        # Decode each rollout, parse spans, and compute per-field & schema rewards
+        # Decode each rollout, parse spans, and compute per-field, schema, & strict_json_em rewards
         rollout_meta = []
         schema_rewards = []
+        strict_rewards = []
         field_rewards: dict[str, list[float]] = {p: [] for p in g_flat}
 
         for idx in range(g_start, g_end):
@@ -267,8 +268,10 @@ def build_tlca_token_advantages(
                 tok_spans.append((len(full_text), len(next_text)))
                 full_text = next_text
 
-            s_gate, _, _ = score_components(full_text, sc, gt, is_meeting=is_m)
+            s_gate, l_em, _ = score_components(full_text, sc, gt, is_meeting=is_m)
             schema_rewards.append(s_gate)
+            is_strict = 1.0 if (s_gate > 0 and l_em >= 0.9999) else 0.0
+            strict_rewards.append(is_strict)
 
             spans = parse_json_leaf_spans(full_text) if s_gate > 0 else []
             span_by_path = {p: (cs, ce, val) for cs, ce, p, val in spans}
@@ -279,12 +282,13 @@ def build_tlca_token_advantages(
                     r_f = 0.0
                 field_rewards[p].append(r_f)
 
-            rollout_meta.append((idx, active_len, tok_spans, s_gate, spans))
+            rollout_meta.append((idx, active_len, tok_spans, s_gate, is_strict, spans))
 
         mean_schema = sum(schema_rewards) / g_size
+        mean_strict = sum(strict_rewards) / g_size
         mean_field = {p: sum(vals) / g_size for p, vals in field_rewards.items()}
 
-        for local_i, (idx, active_len, tok_spans, s_gate, spans) in enumerate(rollout_meta):
+        for local_i, (idx, active_len, tok_spans, s_gate, is_strict, spans) in enumerate(rollout_meta):
             if s_gate <= 0 or not spans:
                 # Schema-fail rollout: apply sequence-level advantage cleanly across active tokens
                 a_seq = float(seq_advantages[idx])
@@ -292,18 +296,20 @@ def build_tlca_token_advantages(
                     out_adv[idx][t] = a_seq
                 continue
 
-            # Schema-valid rollout: syntax tokens get ONLY decoupled schema-gate advantage
+            # Schema-valid rollout: syntax tokens get decoupled schema-gate advantage
             a_syntax = 0.35 * (s_gate - mean_schema)
+            # 7th SOB metric bonus (`strict_json_em` = 1/7 of Overall_7 on Interfaze leaderboard!)
+            a_strict_bonus = 0.30 * (is_strict - mean_strict)
             row = [0.0] * T
             for t in range(active_len):
                 row[t] = a_syntax
 
-            # Route each leaf field's Dr. GRPO advantage strictly to its overlapping value tokens
+            # Route each leaf field's Dr. GRPO advantage + strict_json_em bonus strictly to value tokens
             for cs, ce, path, val in spans:
                 if path not in g_flat:
                     continue
                 r_f = compute_leaf_reward(val, g_flat[path], is_meeting=is_m)
-                a_f = r_f - mean_field[path]
+                a_f = (r_f - mean_field[path]) + a_strict_bonus
                 for t in range(active_len):
                     ts, te = tok_spans[t]
                     if te > cs and ts < ce:
@@ -414,7 +420,7 @@ def train_grpo(
             "prompt": prompt_str,
             "schema_json": json.dumps(parse_maybe_json(rec["json_schema"])),
             "gt_json": json.dumps(parse_maybe_json(rec["ground_truth"])),
-            "is_meeting": rec.get("source_category") == "meeting",
+            "is_meeting": rec.get("source_category") == "meeting" or "meeting" in str(rec.get("layout", "")).lower(),
         })
 
     print(f"[grpo] {len(ds_rows)} RL prompts ready (from {len(records)} input records)", flush=True)

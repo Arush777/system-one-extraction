@@ -1,0 +1,30 @@
+{
+  "r006c_LB72.86": {
+    "model": "/ckpt/r006c_linear_r4_base10/merged",
+    "val_acc": 65.33,
+    "text": 81.05,
+    "image": 67.37,
+    "payslips_33": 0.0,
+    "audio": 43.13,
+    "schema": 96.63,
+    "strict_ti": 12.93,
+    "overall_7": 76.15,
+    "h100_c32_s": 6.831,
+    "est_e2e_s": 13.2,
+    "est_lb_score": 74.14
+  },
+  "r007d_CUTLASS_FP8_MTP": {
+    "model": "/ckpt/r007d_cutlass_fp8_mtp/merged",
+    "val_acc": 65.58,
+    "text": 81.58,
+    "image": 68.05,
+    "payslips_33": 0.0,
+    "audio": 41.46,
+    "schema": 96.96,
+    "strict_ti": 13.65,
+    "overall_7": 76.47,
+    "h100_c32_s": 3.784,
+    "est_e2e_s": 7.31,
+    "est_lb_score": 76.39
+  }
+}

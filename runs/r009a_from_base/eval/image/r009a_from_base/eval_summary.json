@@ -1,0 +1,264 @@
+{
+  "response_file": "/Users/ashoksharma/Conscious_Engines/system_one_extraction/runs/r009a_from_base/responses/response_r009a_from_base_image.jsonl",
+  "num_records": 70,
+  "model_ids": [
+    "/ckpt/r009a_from_base/merged"
+  ],
+  "data_quality": {
+    "json_parse_fail_count": 0,
+    "json_non_structured_root_count": 0,
+    "invalid_schema_input_count": 0,
+    "unknown_difficulty_count": 0,
+    "malformed_jsonl_line_count": 0
+  },
+  "summary": {
+    "overall": {
+      "n": 70,
+      "metrics": {
+        "json_parse_success": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "metric_name": "JSON Parse Success"
+        },
+        "json_root_structured": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "metric_name": "Structured JSON Root"
+        },
+        "schema_valid_input": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "metric_name": "Schema Valid Input"
+        },
+        "schema_compliance": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "metric_name": "JSON Pass Rate"
+        },
+        "leaf_value_em": {
+          "mean": 0.7643986965415537,
+          "ci95_low": 0.7245397459683174,
+          "ci95_high": 0.8122151657865944,
+          "metric_name": "Truth Score"
+        },
+        "value_token_f1": {
+          "mean": 0.7827356373784945,
+          "ci95_low": 0.7434796552653696,
+          "ci95_high": 0.8283739276596419,
+          "metric_name": "Faithfulness Score"
+        },
+        "hier_path_recall": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "metric_name": "Path Recall"
+        },
+        "path_set_f1": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "metric_name": "Structure Coverage"
+        },
+        "type_precision": {
+          "mean": 0.919219352076495,
+          "ci95_low": 0.8939515246658104,
+          "ci95_high": 0.9400313971742542,
+          "metric_name": "Type Safety"
+        },
+        "strict_json_em": {
+          "mean": 0.15714285714285714,
+          "ci95_low": 0.07142857142857142,
+          "ci95_high": 0.24285714285714285,
+          "metric_name": "Perfect Response Rate"
+        }
+      },
+      "category_scores": {
+        "Long Context Extraction": {
+          "mean": 0.8490447779733494,
+          "ci95_low": 0.8228916321773464,
+          "ci95_high": 0.8759726384726385,
+          "category_name": "Long Context Extraction",
+          "components": [
+            "leaf_value_em",
+            "value_token_f1",
+            "hier_path_recall"
+          ]
+        },
+        "Complex Schema Handling": {
+          "mean": 0.9730731173588316,
+          "ci95_low": 0.9676188097616669,
+          "ci95_high": 0.9786005264576693,
+          "category_name": "Complex Schema Handling",
+          "components": [
+            "schema_compliance",
+            "path_set_f1",
+            "type_precision"
+          ]
+        },
+        "Multi-Context Linking": {
+          "mean": 0.773567166960024,
+          "ci95_low": 0.7320892004820576,
+          "ci95_high": 0.8139067281924425,
+          "category_name": "Multi-Context Linking",
+          "components": [
+            "leaf_value_em",
+            "value_token_f1"
+          ]
+        },
+        "Output Contract Reliability": {
+          "mean": 0.9730731173588316,
+          "ci95_low": 0.9667714824857683,
+          "ci95_high": 0.9792604221175649,
+          "category_name": "Output Contract Reliability",
+          "components": [
+            "json_parse_success",
+            "schema_compliance",
+            "type_precision"
+          ]
+        },
+        "Strict Precision": {
+          "mean": 0.15714285714285714,
+          "ci95_low": 0.08571428571428572,
+          "ci95_high": 0.24285714285714285,
+          "category_name": "Strict Precision",
+          "components": [
+            "strict_json_em"
+          ]
+        }
+      }
+    },
+    "overall_weighted": {
+      "n": 70,
+      "metrics": {
+        "json_parse_success": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "metric_name": "JSON Parse Success"
+        },
+        "json_root_structured": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "metric_name": "Structured JSON Root"
+        },
+        "schema_valid_input": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "metric_name": "Schema Valid Input"
+        },
+        "schema_compliance": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "metric_name": "JSON Pass Rate"
+        },
+        "leaf_value_em": {
+          "mean": 0.761512119721075,
+          "ci95_low": 0.7163999366969664,
+          "ci95_high": 0.8060264735264735,
+          "metric_name": "Truth Score"
+        },
+        "value_token_f1": {
+          "mean": 0.7799259750752288,
+          "ci95_low": 0.7413336942231415,
+          "ci95_high": 0.8188894438894438,
+          "metric_name": "Faithfulness Score"
+        },
+        "hier_path_recall": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "metric_name": "Path Recall"
+        },
+        "path_set_f1": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "metric_name": "Structure Coverage"
+        },
+        "type_precision": {
+          "mean": 0.9180695755322621,
+          "ci95_low": 0.8982685647685648,
+          "ci95_high": 0.9400751532731227,
+          "metric_name": "Type Safety"
+        },
+        "strict_json_em": {
+          "mean": 0.14925373134328357,
+          "ci95_low": 0.06965174129353234,
+          "ci95_high": 0.24102564102564103,
+          "metric_name": "Perfect Response Rate"
+        }
+      },
+      "category_scores": {
+        "Long Context Extraction": {
+          "mean": 0.847146031598768,
+          "ci95_low": 0.8214980753537967,
+          "ci95_high": 0.8727870222919728,
+          "category_name": "Long Context Extraction",
+          "components": [
+            "leaf_value_em",
+            "value_token_f1",
+            "hier_path_recall"
+          ]
+        },
+        "Complex Schema Handling": {
+          "mean": 0.9726898585107541,
+          "ci95_low": 0.9659282649232398,
+          "ci95_high": 0.9787941467045945,
+          "category_name": "Complex Schema Handling",
+          "components": [
+            "schema_compliance",
+            "path_set_f1",
+            "type_precision"
+          ]
+        },
+        "Multi-Context Linking": {
+          "mean": 0.7707190473981519,
+          "ci95_low": 0.7362434491075267,
+          "ci95_high": 0.807060057997558,
+          "category_name": "Multi-Context Linking",
+          "components": [
+            "leaf_value_em",
+            "value_token_f1"
+          ]
+        },
+        "Output Contract Reliability": {
+          "mean": 0.9726898585107541,
+          "ci95_low": 0.9660816242905795,
+          "ci95_high": 0.979237819690081,
+          "category_name": "Output Contract Reliability",
+          "components": [
+            "json_parse_success",
+            "schema_compliance",
+            "type_precision"
+          ]
+        },
+        "Strict Precision": {
+          "mean": 0.14925373134328357,
+          "ci95_low": 0.07389162561576355,
+          "ci95_high": 0.23880597014925373,
+          "category_name": "Strict Precision",
+          "components": [
+            "strict_json_em"
+          ]
+        }
+      },
+      "weighting": "schema_complexity",
+      "weight_field_priority": [
+        "schema_complexity",
+        "difficulty"
+      ],
+      "difficulty_weights": {
+        "easy": 1.0,
+        "medium": 2.0,
+        "hard": 3.0
+      }
+    }
+  }
+}

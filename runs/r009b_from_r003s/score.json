@@ -1,0 +1,79 @@
+{
+  "run": "r009b_from_r003s",
+  "modalities": {
+    "text": {
+      "leaf_value_em": 0.9077,
+      "value_token_f1": 0.9096,
+      "schema_compliance": 1.0,
+      "hier_path_recall": 1.0,
+      "path_set_f1": 1.0,
+      "type_precision": 0.9231,
+      "strict_json_em": 0.1026,
+      "latency": {
+        "n": 30,
+        "api_errors": 0,
+        "batch_total_s": 3.56,
+        "mean_s": 0.119,
+        "single_req_s": 0.616,
+        "mean_out_tok": 111.0,
+        "max_out_tok": 138,
+        "over_5s": 0
+      }
+    },
+    "audio": {
+      "leaf_value_em": 0.5656,
+      "value_token_f1": 0.6516,
+      "schema_compliance": 0.9667,
+      "hier_path_recall": 0.9059,
+      "path_set_f1": 0.9024,
+      "type_precision": 0.9342,
+      "strict_json_em": 0.2,
+      "latency": {
+        "n": 30,
+        "api_errors": 0,
+        "batch_total_s": 20.67,
+        "mean_s": 0.689,
+        "single_req_s": 0.571,
+        "mean_out_tok": 232.5,
+        "max_out_tok": 2048,
+        "over_5s": 0
+      }
+    },
+    "image": {
+      "leaf_value_em": 0.7652,
+      "value_token_f1": 0.782,
+      "schema_compliance": 1.0,
+      "hier_path_recall": 1.0,
+      "path_set_f1": 1.0,
+      "type_precision": 0.9167,
+      "strict_json_em": 0.1592,
+      "latency": {
+        "n": 70,
+        "api_errors": 0,
+        "batch_total_s": 12.33,
+        "mean_s": 0.176,
+        "single_req_s": 0.789,
+        "mean_out_tok": 154.2,
+        "max_out_tok": 206,
+        "over_5s": 0
+      }
+    }
+  },
+  "aggregate_challenge_weighted": {
+    "leaf_value_em": 0.7534,
+    "value_token_f1": 0.7796,
+    "schema_compliance": 0.9943,
+    "hier_path_recall": 0.984,
+    "path_set_f1": 0.9834,
+    "type_precision": 0.9207
+  },
+  "aggregate_sob_weighted": {
+    "leaf_value_em": 0.8932,
+    "value_token_f1": 0.8978,
+    "schema_compliance": 0.9992,
+    "hier_path_recall": 0.9977,
+    "path_set_f1": 0.9976,
+    "type_precision": 0.9231
+  },
+  "value_accuracy_unweighted_mean": 0.7462
+}

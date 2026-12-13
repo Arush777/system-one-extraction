@@ -22,7 +22,7 @@ app = modal.App("s1-train")
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install("torch", "transformers", "trl", "peft", "datasets", "accelerate", "liger-kernel", "pillow", "huggingface_hub[hf_transfer]")
-    .env({"HF_HUB_ENABLE_HF_TRANSFER": "1"})
+    .env({"HF_HUB_ENABLE_HF_TRANSFER": "1", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
     .add_local_dir(str(SCRIPTS), remote_path="/root/scripts")  # ships sft_core.py
 )
 hf_cache = modal.Volume.from_name("s1-hf-cache", create_if_missing=True)

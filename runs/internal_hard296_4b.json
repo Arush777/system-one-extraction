@@ -1,0 +1,44 @@
+{
+  "r006c_LB72.86": {
+    "model": "/ckpt/r006c_linear_r4_base10/merged",
+    "val_acc": 65.7,
+    "text": 81.39,
+    "image": 67.85,
+    "payslips_33": 0.0,
+    "audio": 43.09,
+    "schema": 96.98,
+    "strict_ti": 13.35,
+    "overall_7": 76.35,
+    "h100_c32_s": 5.782,
+    "est_e2e_s": 13.2,
+    "est_lb_score": 74.31
+  },
+  "r009c_4B_SFT_MTP": {
+    "model": "/ckpt/r009c_4b_sft_mtp/merged",
+    "val_acc": 65.78,
+    "text": 81.52,
+    "image": 67.38,
+    "payslips_33": 0.0,
+    "audio": 45.31,
+    "schema": 92.24,
+    "strict_ti": 12.95,
+    "overall_7": 73.55,
+    "h100_c32_s": 3.656,
+    "est_e2e_s": 8.35,
+    "est_lb_score": 73.41
+  },
+  "r009c_4B_WiSE10_MTP": {
+    "model": "/ckpt/r009c_4b_wise10_mtp/merged",
+    "val_acc": 65.96,
+    "text": 80.02,
+    "image": 68.13,
+    "payslips_33": 0.0,
+    "audio": 44.73,
+    "schema": 92.18,
+    "strict_ti": 13.07,
+    "overall_7": 73.56,
+    "h100_c32_s": 3.337,
+    "est_e2e_s": 7.62,
+    "est_lb_score": 73.67
+  }
+}

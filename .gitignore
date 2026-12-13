@@ -1,10 +1,12 @@
 .env
+.env.*
+!.env.example
 .venv/
 __pycache__/
 *.pyc
 .DS_Store
 runs/_selftest_*/
 runs/*/responses/
+runs/*.raw.json
 data/
 jarvislabs/.serve_key
-

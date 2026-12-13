@@ -1,0 +1,79 @@
+{
+  "run": "r007b_tlca_grpo_9b",
+  "modalities": {
+    "text": {
+      "leaf_value_em": 0.8782,
+      "value_token_f1": 0.8865,
+      "schema_compliance": 1.0,
+      "hier_path_recall": 1.0,
+      "path_set_f1": 1.0,
+      "type_precision": 0.9231,
+      "strict_json_em": 0.0641,
+      "latency": {
+        "n": 30,
+        "api_errors": 0,
+        "batch_total_s": 3.56,
+        "mean_s": 0.119,
+        "single_req_s": 0.615,
+        "mean_out_tok": 110.7,
+        "max_out_tok": 141,
+        "over_5s": 0
+      }
+    },
+    "audio": {
+      "leaf_value_em": 0.4211,
+      "value_token_f1": 0.5104,
+      "schema_compliance": 0.9,
+      "hier_path_recall": 0.8238,
+      "path_set_f1": 0.8461,
+      "type_precision": 0.8952,
+      "strict_json_em": 0.0667,
+      "latency": {
+        "n": 30,
+        "api_errors": 0,
+        "batch_total_s": 20.29,
+        "mean_s": 0.676,
+        "single_req_s": 0.545,
+        "mean_out_tok": 200.9,
+        "max_out_tok": 2048,
+        "over_5s": 0
+      }
+    },
+    "image": {
+      "leaf_value_em": 0.6669,
+      "value_token_f1": 0.7018,
+      "schema_compliance": 1.0,
+      "hier_path_recall": 0.9894,
+      "path_set_f1": 0.983,
+      "type_precision": 0.9096,
+      "strict_json_em": 0.0846,
+      "latency": {
+        "n": 70,
+        "api_errors": 0,
+        "batch_total_s": 12.2,
+        "mean_s": 0.174,
+        "single_req_s": 0.782,
+        "mean_out_tok": 157.2,
+        "max_out_tok": 208,
+        "over_5s": 0
+      }
+    }
+  },
+  "aggregate_challenge_weighted": {
+    "leaf_value_em": 0.6579,
+    "value_token_f1": 0.6979,
+    "schema_compliance": 0.983,
+    "hier_path_recall": 0.9629,
+    "path_set_f1": 0.9624,
+    "type_precision": 0.9092
+  },
+  "aggregate_sob_weighted": {
+    "leaf_value_em": 0.8579,
+    "value_token_f1": 0.8693,
+    "schema_compliance": 0.9975,
+    "hier_path_recall": 0.9952,
+    "path_set_f1": 0.9955,
+    "type_precision": 0.9218
+  },
+  "value_accuracy_unweighted_mean": 0.6554
+}

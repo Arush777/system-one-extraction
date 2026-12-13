@@ -1,0 +1,30 @@
+{
+  "r006c_LB72.86": {
+    "model": "/ckpt/r006c_linear_r4_base10/merged",
+    "val_acc": 65.33,
+    "text": 81.05,
+    "image": 67.37,
+    "payslips_33": 0.0,
+    "audio": 43.14,
+    "schema": 96.63,
+    "strict_ti": 12.93,
+    "overall_7": 76.15,
+    "h100_c32_s": 6.849,
+    "est_e2e_s": 13.2,
+    "est_lb_score": 74.13
+  },
+  "r007d_W8A16_MarlinFP8": {
+    "model": "/ckpt/r007d_w8a16_marlin_fp8/merged",
+    "val_acc": 66.6,
+    "text": 81.53,
+    "image": 69.4,
+    "payslips_33": 0.0,
+    "audio": 42.12,
+    "schema": 97.76,
+    "strict_ti": 14.07,
+    "overall_7": 77.29,
+    "h100_c32_s": 6.14,
+    "est_e2e_s": 11.83,
+    "est_lb_score": 75.62
+  }
+}

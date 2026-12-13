@@ -1,0 +1,32 @@
+{
+  "text": {
+    "n": 30,
+    "api_errors": 0,
+    "batch_total_s": 3.56,
+    "mean_s": 0.119,
+    "single_req_s": 0.614,
+    "mean_out_tok": 111,
+    "max_out_tok": 141,
+    "over_5s": 0
+  },
+  "image": {
+    "n": 70,
+    "api_errors": 0,
+    "batch_total_s": 12.25,
+    "mean_s": 0.175,
+    "single_req_s": 0.793,
+    "mean_out_tok": 154.5,
+    "max_out_tok": 206,
+    "over_5s": 0
+  },
+  "audio": {
+    "n": 30,
+    "api_errors": 0,
+    "batch_total_s": 10.33,
+    "mean_s": 0.344,
+    "single_req_s": 0.565,
+    "mean_out_tok": 176.1,
+    "max_out_tok": 475,
+    "over_5s": 0
+  }
+}

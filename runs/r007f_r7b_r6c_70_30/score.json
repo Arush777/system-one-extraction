@@ -1,0 +1,79 @@
+{
+  "run": "r007f_r7b_r6c_70_30",
+  "modalities": {
+    "text": {
+      "leaf_value_em": 0.8744,
+      "value_token_f1": 0.8827,
+      "schema_compliance": 1.0,
+      "hier_path_recall": 1.0,
+      "path_set_f1": 1.0,
+      "type_precision": 0.9231,
+      "strict_json_em": 0.0641,
+      "latency": {
+        "n": 30,
+        "api_errors": 0,
+        "batch_total_s": 3.65,
+        "mean_s": 0.122,
+        "single_req_s": 0.637,
+        "mean_out_tok": 110.7,
+        "max_out_tok": 141,
+        "over_5s": 0
+      }
+    },
+    "audio": {
+      "leaf_value_em": 0.4259,
+      "value_token_f1": 0.5156,
+      "schema_compliance": 0.9333,
+      "hier_path_recall": 0.8615,
+      "path_set_f1": 0.8716,
+      "type_precision": 0.9286,
+      "strict_json_em": 0.0667,
+      "latency": {
+        "n": 30,
+        "api_errors": 0,
+        "batch_total_s": 20.83,
+        "mean_s": 0.694,
+        "single_req_s": 0.567,
+        "mean_out_tok": 204.4,
+        "max_out_tok": 2048,
+        "over_5s": 0
+      }
+    },
+    "image": {
+      "leaf_value_em": 0.6633,
+      "value_token_f1": 0.6977,
+      "schema_compliance": 1.0,
+      "hier_path_recall": 0.9894,
+      "path_set_f1": 0.983,
+      "type_precision": 0.9086,
+      "strict_json_em": 0.0846,
+      "latency": {
+        "n": 70,
+        "api_errors": 0,
+        "batch_total_s": 12.32,
+        "mean_s": 0.176,
+        "single_req_s": 0.814,
+        "mean_out_tok": 157.2,
+        "max_out_tok": 208,
+        "over_5s": 0
+      }
+    }
+  },
+  "aggregate_challenge_weighted": {
+    "leaf_value_em": 0.6557,
+    "value_token_f1": 0.6955,
+    "schema_compliance": 0.9887,
+    "hier_path_recall": 0.9693,
+    "path_set_f1": 0.9667,
+    "type_precision": 0.9142
+  },
+  "aggregate_sob_weighted": {
+    "leaf_value_em": 0.8543,
+    "value_token_f1": 0.8657,
+    "schema_compliance": 0.9984,
+    "hier_path_recall": 0.9962,
+    "path_set_f1": 0.9961,
+    "type_precision": 0.9226
+  },
+  "value_accuracy_unweighted_mean": 0.6545
+}

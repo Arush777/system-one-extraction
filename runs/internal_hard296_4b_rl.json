@@ -1,0 +1,30 @@
+{
+  "r006c_LB72.86": {
+    "model": "/ckpt/r006c_linear_r4_base10/merged",
+    "val_acc": 65.33,
+    "text": 81.05,
+    "image": 67.37,
+    "payslips_33": 0.0,
+    "audio": 43.13,
+    "schema": 96.63,
+    "strict_ti": 12.93,
+    "overall_7": 76.15,
+    "h100_c32_s": 7.005,
+    "est_e2e_s": 13.2,
+    "est_lb_score": 74.14
+  },
+  "r009c_4B_TLCA_WiSE10_MTP": {
+    "model": "/ckpt/r009c_4b_tlca_wise10_mtp/merged",
+    "val_acc": 65.87,
+    "text": 79.6,
+    "image": 67.95,
+    "payslips_33": 0.0,
+    "audio": 45.32,
+    "schema": 92.94,
+    "strict_ti": 12.77,
+    "overall_7": 73.94,
+    "h100_c32_s": 3.9,
+    "est_e2e_s": 7.35,
+    "est_lb_score": 74.1
+  }
+}

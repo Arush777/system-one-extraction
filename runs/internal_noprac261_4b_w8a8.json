@@ -1,0 +1,16 @@
+{
+  "r011d_4B_Unimodal_DownBf16_W8A8": {
+    "model": "/ckpt/r011d_4b_wise10_downbf16_w8a8/merged",
+    "val_acc": 61.7,
+    "text": 78.88,
+    "image": 64.99,
+    "payslips_33": 0.0,
+    "audio": 33.23,
+    "schema": 92.18,
+    "strict_ti": 14.07,
+    "overall_7": 72.76,
+    "h100_c32_s": 4.94,
+    "est_e2e_s": 8.63,
+    "est_lb_score": 72.6
+  }
+}

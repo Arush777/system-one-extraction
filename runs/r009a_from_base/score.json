@@ -1,0 +1,79 @@
+{
+  "run": "r009a_from_base",
+  "modalities": {
+    "text": {
+      "leaf_value_em": 0.9026,
+      "value_token_f1": 0.9058,
+      "schema_compliance": 1.0,
+      "hier_path_recall": 1.0,
+      "path_set_f1": 1.0,
+      "type_precision": 0.9231,
+      "strict_json_em": 0.1026,
+      "latency": {
+        "n": 30,
+        "api_errors": 0,
+        "batch_total_s": 3.56,
+        "mean_s": 0.119,
+        "single_req_s": 0.614,
+        "mean_out_tok": 111,
+        "max_out_tok": 141,
+        "over_5s": 0
+      }
+    },
+    "audio": {
+      "leaf_value_em": 0.6201,
+      "value_token_f1": 0.7089,
+      "schema_compliance": 0.9667,
+      "hier_path_recall": 0.934,
+      "path_set_f1": 0.9159,
+      "type_precision": 0.9305,
+      "strict_json_em": 0.2,
+      "latency": {
+        "n": 30,
+        "api_errors": 0,
+        "batch_total_s": 10.33,
+        "mean_s": 0.344,
+        "single_req_s": 0.565,
+        "mean_out_tok": 176.1,
+        "max_out_tok": 475,
+        "over_5s": 0
+      }
+    },
+    "image": {
+      "leaf_value_em": 0.7615,
+      "value_token_f1": 0.7799,
+      "schema_compliance": 1.0,
+      "hier_path_recall": 1.0,
+      "path_set_f1": 1.0,
+      "type_precision": 0.9181,
+      "strict_json_em": 0.1493,
+      "latency": {
+        "n": 70,
+        "api_errors": 0,
+        "batch_total_s": 12.25,
+        "mean_s": 0.175,
+        "single_req_s": 0.793,
+        "mean_out_tok": 154.5,
+        "max_out_tok": 206,
+        "over_5s": 0
+      }
+    }
+  },
+  "aggregate_challenge_weighted": {
+    "leaf_value_em": 0.7594,
+    "value_token_f1": 0.7874,
+    "schema_compliance": 0.9943,
+    "hier_path_recall": 0.9888,
+    "path_set_f1": 0.9857,
+    "type_precision": 0.921
+  },
+  "aggregate_sob_weighted": {
+    "leaf_value_em": 0.8896,
+    "value_token_f1": 0.8956,
+    "schema_compliance": 0.9992,
+    "hier_path_recall": 0.9984,
+    "path_set_f1": 0.9979,
+    "type_precision": 0.9231
+  },
+  "value_accuracy_unweighted_mean": 0.7614
+}

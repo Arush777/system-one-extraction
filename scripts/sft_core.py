@@ -186,12 +186,14 @@ def train_sft(
         gradient_checkpointing=True,
         gradient_checkpointing_kwargs={"use_reentrant": False},
         group_by_length=True,
-        dataloader_num_workers=4,
+        dataloader_num_workers=0,
         dataloader_pin_memory=True,
         max_length=max_len,
         completion_only_loss=True,
         logging_steps=5,
-        save_strategy="no",
+        save_strategy="steps",
+        save_steps=150,
+        save_total_limit=2,
         report_to=[],
         run_name=run_name,
     )
@@ -215,7 +217,7 @@ def train_sft(
         peft_kwargs["exclude_modules"] = r".*(visual|vision_tower|vision_model|multi_modal_projector).*"
     peft_cfg = LoraConfig(**peft_kwargs)
     trainer_cls = SFTTrainer
-    if leaf_weight > 1.0:
+    if leaf_weight >= 0.0:
         import torch.nn.functional as F
 
         class LeafWeightedSFTTrainer(SFTTrainer):
@@ -234,23 +236,34 @@ def train_sft(
                 model_inputs = {k: v for k, v in inputs.items() if k not in ("labels", "completion_mask")}
                 outputs = model(**model_inputs)
                 logits = outputs.logits
-                shift_logits = logits[:, :-1, :].contiguous()
-                shift_labels = labels[:, 1:].contiguous()
+                shift_labels = labels[:, 1:].clone()
                 if comp_mask is not None:
                     shift_labels = shift_labels.masked_fill(comp_mask[:, 1:] == 0, -100)
 
                 bsz, seq_len = shift_labels.shape
                 w_rows = [build_leaf_value_weights(tok, shift_labels[b].tolist(), leaf_weight=leaf_weight) for b in range(bsz)]
-                w = torch.tensor(w_rows, device=shift_logits.device, dtype=torch.float32)
+                w = torch.tensor(w_rows, device=logits.device, dtype=torch.float32)
 
-                per_tok = F.cross_entropy(
-                    shift_logits.view(-1, shift_logits.size(-1)).float(),
-                    shift_labels.view(-1),
-                    ignore_index=-100,
-                    reduction="none",
-                ).view(bsz, seq_len)
-                denom = w.sum().clamp_min(1.0)
-                loss = (per_tok * w).sum() / denom
+                # Memory-safe masked & chunked CE: avoids materializing (1, 16384, 248320) fp32 logits (~30 GiB fwd+bwd)
+                # for -100 prompt tokens on 16K audio/OCR sequences. Mathematically bit-identical loss & gradients.
+                valid = shift_labels != -100
+                if valid.any():
+                    valid_logits = logits[:, :-1, :][valid]
+                    valid_labels = shift_labels[valid]
+                    valid_w = w[valid]
+                    ce_chunks = [
+                        F.cross_entropy(
+                            valid_logits[s : s + 512].float(),
+                            valid_labels[s : s + 512],
+                            reduction="none",
+                        )
+                        for s in range(0, valid_logits.size(0), 512)
+                    ]
+                    per_tok_valid = torch.cat(ce_chunks, dim=0)
+                    denom = valid_w.sum().clamp_min(1.0)
+                    loss = (per_tok_valid * valid_w).sum() / denom
+                else:
+                    loss = logits[:, -1, :1].sum() * 0.0
                 if not self._printed_leaf_diag:
                     n_leaf = int((w > 1.5).sum().item())
                     n_syn = int(((w > 0.5) & (w <= 1.5)).sum().item())

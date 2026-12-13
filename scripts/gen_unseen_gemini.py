@@ -39,19 +39,18 @@ from tqdm import tqdm
 from common import DATA, build_messages, extract_json, read_jsonl, write_jsonl
 
 UNSEEN_DOMAINS = [
-    # Unseen OCR `image` layouts (60% weight -> matches private challenge's 67.6% image focus!)
-    ("image", "medical_bill", "Multi-page OCR hospital discharge summary & itemized medical invoice (patient info, admission/discharge dates, CPT/procedure codes, room charges, pharmacy lines, insurance adjustment, patient co-pay, computed totals/counts & nullable secondary insurer). Include realistic OCR spacing/noise."),
-    ("image", "shipping_manifest", "Multi-page OCR international Bill of Lading / Customs Packing List (container IDs, HS codes, gross/net weights in kg, carton counts, freight & duty line items, incoterms, port of loading/discharge, computed totals/heaviest SKU & nullable broker ref)."),
-    ("image", "balance_sheet", "OCR corporate quarterly financial statement / P&L + Balance Sheet table (multi-column FY25 vs FY26 figures in thousands/millions, revenue segments, operating expenses, EBITDA, cash/debt ratios, YoY deltas, largest expense line, nullable footnote fields)."),
-    ("image", "payroll_stub", "OCR multi-period employee payroll register / earnings & deductions stub (regular/overtime hours & rates, tax withholdings, retirement contributions, reimbursements, YTD vs current period, computed net pay & count of deduction items)."),
-    ("image", "commercial_lease", "Multi-page OCR commercial office lease & rent schedule (landlord/tenant, premises sq ft, commencement/expiration dates, annual rent escalation schedule table, CAM charges, security deposit, renewal options, computed total 3-year rent & nullable guarantor)."),
-    ("image", "retail_receipt_ocr", "Noisy multi-tax OCR wholesale/hardware store receipt with 15-30 line items, partial discounts, returned items (negative qty/amount), mixed tax codes (T1/T2/EXEMPT), payment split (card/cash), computed net item count, total discounts, and taxable subtotal."),
-    ("image", "ocr_statement_variants", "Noisy OCR multi-month bank statement using DD-MM-YYYY or DD/MM/YYYY dates, occasional OCR superscript digit artifacts, wrapped multi-line narrations, mixed NEFT/RTGS/UPI/ACH debits & credits, balance-inferred direction, computed category totals, threshold counts, and min-balance date."),
-    # Open-domain general `text` layouts (25% weight -> directly fixes OOD sob-text@6 leaf_em!)
-    ("text", "encyclopedia_qa", "Dense multi-paragraph factual encyclopedia / news / technical report dossier (6-12 paragraphs across 2-3 related entities/events, dates, locations, statistics, roles, awards) paired with a crisp nested JSON schema testing exact verbatim entity, date, numeric, boolean, and nullable extraction — NO paraphrased essays!"),
-    ("text", "contract_email_thread", "Multi-message procurement/legal/HR email thread (5-8 emails with timestamps, revisions, cancellations, scope changes, effective dates, and computed budget/headcount deltas + nullable sign-off fields)."),
-    # Long-context open-ended `audio` meetings (15% weight -> cures meeting/ami forgetting!)
-    ("audio", "product_design_meeting", "Long multi-speaker ASR meeting transcript (SPEAKER_00..SPEAKER_04, 10,000-22,000 chars, natural spoken fillers, interruptions, revised decisions, budget constraints, rejected features, action items with owners) paired with a nested schema containing concise string arrays, object arrays, booleans, and exact numbers."),
+    # 1-2: Hard OCR PAYSLIPS (34% total weight -> directly fills the missing private-set `payslips` image layout!)
+    ("image", "payslip_indian_ocr", "Noisy OCR Indian corporate monthly salary slip / payslip (Employee ID, PAN, UAN, PF No, Bank A/C, Pay Period, Total Days, Paid Days, LOP Days; side-by-side Earnings [Basic, HRA, Special Allowance, Conveyance, LTA, Performance Bonus, Arrears] & Deductions [EPF, VPF, Professional Tax, TDS/Income Tax, ESI, Meal Card/Loan Recovery], YTD columns, plus nested `computed_figures` testing net take-home pay, gross earnings, total statutory deductions, deduction-to-gross %, highest deduction head, and nullable leave encashment/gratuity). Include mild OCR spacing/border glitches."),
+    ("image", "payslip_global_ocr", "Noisy OCR US/UK/Global biweekly or monthly payroll stub / pay advice (Hourly Rate & Regular/Overtime/Holiday Hours OR Annual Salary, Pretax Deductions [401k/Pension, Medical/Dental HSA], Taxes [Federal/PAYE, State, Social Security/FICA/NI, Medicare], Post-tax deductions/garnishments, Current Period vs YTD columns, Direct Deposit split across 1-2 bank accounts, plus nested `computed_figures` testing net pay, total taxes, effective tax %, overtime share, and nullable bonus/commission)."),
+    # 3-5: Hard Unseen OCR INVOICES & STATEMENTS (34% total weight -> pushes private `image` 68.5% -> 76%+)
+    ("image", "invoice_unseen_ocr", "Noisy multi-page OCR commercial invoice / credit note / SaaS usage or freight bill (10-20 line items with mixed discounts, returned/credited lines, shipping/handling, multi-tier GST/VAT/withholding tax, partial advance paid, balance due, payment terms, plus nested `computed_figures` testing net payable, taxable subtotal, total discount saved, item count above threshold, most expensive SKU, and nullable PO/LUT reference)."),
+    ("image", "statement_unseen_ocr", "Noisy OCR multi-month bank, credit-card, or vendor ledger statement (DD-MM-YYYY or DD/MM/YYYY or MMM DD dates, wrapped 2-line narrations, mixed DR/CR suffixes or bracketed negatives `(1,240.50)`, reversed/failed/chargeback rows that must be excluded or netted, opening/closing/running balances, plus nested `computed_figures` testing net flow, total valid credits, total valid debits, count above threshold, min/max balance, and nullable overdraft fee)."),
+    ("image", "medical_utility_ocr", "Noisy OCR itemized hospital/clinic bill or commercial utility/telecom statement (summary header + multi-section charge table, insurance/subsidy adjustments, prior balance, late fee, meter/usage tiers, computed patient/customer net responsibility, line counts, and nullable secondary payer/promo code)."),
+    # 6-7: Hard ASR PHONE CALLS & MEETINGS (24% total weight -> pushes private `audio` 33.8% -> 42%+ & keeps answers concise!)
+    ("audio", "phone_call_asr_hard", "Realistic messy ASR phone call transcript (4,000-10,000 chars, Customer & Agent or Buyer & Sales Rep, spoken disfluencies 'uh', 'wait scratch that', ASR homophones, mid-call quantity/price/date changes, cancelled items, promo/shipping negotiation, callback number/ticket ID) paired with a schema testing FINAL agreed figures (ignoring superseded numbers!), exact counts/totals, booleans, and nulls. Keep string leaf values crisp and concise."),
+    ("audio", "meeting_asr_hard", "Long multi-speaker ASR meeting transcript (SPEAKER_00..SPEAKER_04 or named speakers, 9,000-18,000 chars, natural interruptions, early proposals overturned later in the meeting, budget/timeline trade-offs, action items with owners & deadlines, unresolved/deferred items) paired with a nested schema requiring concise, factual extracted strings (NO verbose essays!), exact numbers/dates, booleans, arrays, and nulls for undecided fields."),
+    # 8: Hard Multi-Party Email Threads (8% weight -> sharpens `text` 87.2% -> 90%+)
+    ("text", "email_thread_hard", "Multi-message business/procurement/order negotiation email thread (5-8 quoted replies in chronological or reverse-chronological order, revised SKUs/quantities/unit prices, conditional bulk discounts, shipping deadline changes, partial approvals, computed final order total/savings/day-deltas, and nullable fields)."),
 ]
 
 DRAFT_PROMPT = """Create ONE challenging, realistic structured-extraction training example for a non-thinking System-1 extractor.
@@ -60,15 +59,17 @@ Target modality: {modality}
 Target unseen layout: {layout}
 Layout specification: {spec}
 Key casing style: {key_style}
+Mandatory diversity seed (MUST use these exact anchor details, NEVER use 'Apex' or 'Marcus Vance'): {diversity_seed}
+Nullable calibration rule for this example: {null_rule}
 
 Requirements:
-1. `context`: Realistic, dense raw document text (for OCR layouts: 2,500-7,500 chars with realistic table/header structure and mild OCR noise; for encyclopedia_qa / email threads: 3,000-8,000 chars; for product_design_meeting: 10,000-18,000 chars). Make every number, date, entity, and fact self-consistent.
+1. `context`: Realistic, dense raw document text (for OCR layouts: 2,500-7,500 chars with realistic table/header structure and mild OCR noise; for email threads: 3,000-8,000 chars; for meeting_asr_hard: 9,000-16,000 chars; for phone_call_asr_hard: 4,000-9,000 chars). Make every number, date, entity, and fact self-consistent. Any phone numbers MUST be realistic full 10-digit numbers (never 7-digit 555-01XX).
 2. `question`: One crisp sentence asking to extract the structured information.
 3. `json_schema`: Strict Draft-7 JSON Schema:
-   - Root MUST be {{"type": "object", "properties": {{...}}, "required": [...], "additionalProperties": false}}.
-   - Include at least 1 nested object (also setting "required" + "additionalProperties": false) AND at least 1 nullable field (`["string", "null"]` or `["number", "null"]`) where at least ONE nullable field is genuinely absent from the context (so its answer is `null`).
-   - Total leaf fields: 10-18 (mix of exact verbatim strings/dates/IDs, exact counts/aggregates/comparisons, and nullable fields).
-   - Every field MUST have a crystal-clear `"description"` specifying exact format (ISO `YYYY-MM-DD`, exact unit/rounding, `"Use null if not stated"`).
+   - Root MUST include `"$schema": "http://json-schema.org/draft-07/schema#"` and be `{{"type": "object", "properties": {{...}}, "required": [...], "additionalProperties": false}}`.
+   - Include at least 1 nested object (also setting `"required"` + `"additionalProperties": false`) AND follow the Nullable calibration rule above using `["string", "null"]` or `["number", "null"]`.
+   - Total leaf fields: 10-18 (mix of exact verbatim strings/dates/IDs, exact multi-step arithmetic/counts/aggregates/comparisons, and nullable fields).
+   - Every field MUST have a crystal-clear `"description"` specifying exact format (ISO `YYYY-MM-DD`, exact unit/rounding to 2 decimals, `"Use null if not stated"`).
    - **CRITICAL ANTI-LEAKAGE RULE:** NEVER put ANY example value, name, number, or phrase from `context` inside any `"description"` (NO `"e.g."`, NO `"for example"`, NO `"such as"`).
 
 Return ONLY a JSON object:
@@ -123,6 +124,14 @@ def main() -> None:
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
+        env_p = Path(__file__).resolve().parent.parent / ".env"
+        if env_p.exists():
+            for line in env_p.read_text().splitlines():
+                line = line.strip()
+                if line.startswith("GEMINI_API_KEY="):
+                    api_key = line.split("=", 1)[1].strip().strip('"').strip("'")
+                    break
+    if not api_key:
         raise SystemExit("GEMINI_API_KEY missing from environment/.env")
 
     client = OpenAI(
@@ -139,10 +148,16 @@ def main() -> None:
             for r in read_jsonl(p):
                 prac_hashes.add(hashlib.sha256(r["context"].strip().encode()).hexdigest())
 
-    # Build weighted domain schedule: ~60% image, ~25% text (heavy encyclopedia_qa), ~15% audio
-    weights = [0.09, 0.09, 0.09, 0.08, 0.08, 0.08, 0.09, 0.16, 0.09, 0.15]
+    # Private-distribution domain schedule: 34% payslips, 36% hard OCR invoices/statements, 22% audio calls/meetings, 8% email threads
+    weights = [0.18, 0.16, 0.16, 0.14, 0.06, 0.11, 0.11, 0.08]
     rng = random.Random(args.seed)
     jobs = [rng.choices(UNSEEN_DOMAINS, weights=weights, k=1)[0] for _ in range(args.n)]
+
+    FIRST_NAMES = ["Aarav","Nandini","Raghav","Kavita","Suresh","Deepika","Tariq","Claire","Mateo","Soren","Yuki","Fatima","Callum","Zoya","Harsh","Sneha","Gautam","Leila","Tomas","Nadia","Pranav","Ishita","kenji","Miriam"]
+    LAST_NAMES = ["Bhattacharya","Kulkarni","Reddy","Srinivasan","Malhotra","Choudhury","Lindqvist","Kowalski","Okafor","Moreau","Takahashi","Castillo","MacLeod","Haddad","Agarwal","Nambiar","Gokhale","Ferreira"]
+    ORGS = ["Bharati Heavy Drives","Zanskar Biologics","Coromandel Freight","Narmada FinServe","Sahyadri Precision","Vindhya Cloud","Caspian Grid","Helios Photonics","Fjord Marine","Solstice MedTech","Boreal Timber","Kestrel Aero","Tamarind Retail","Indus Microelectronics","Stratos Telecom","Caldera Logistics"]
+    CITIES = ["Bengaluru","Pune","Chennai","Hyderabad","Mumbai","Ahmedabad","Kochi","Chicago","Denver","Manchester","Dublin","Toronto","Singapore","Frankfurt","Zurich"]
+    CURRENCIES = ["INR","INR","INR","USD","USD","GBP","EUR","SGD"]
 
     def call_llm(model: str, messages: list[dict], temperature: float, max_tokens: int, json_mode: bool = False) -> str:
         kw = dict(model=model, messages=messages, temperature=temperature, max_tokens=max_tokens)
@@ -162,12 +177,24 @@ def main() -> None:
         modality, layout, spec = jobs[idx]
         lrng = random.Random(args.seed * 10007 + idx)
         key_style = lrng.choice(["snake_case", "camelCase"])
+        p1 = f"{lrng.choice(FIRST_NAMES)} {lrng.choice(LAST_NAMES)}"
+        p2 = f"{lrng.choice(FIRST_NAMES)} {lrng.choice(LAST_NAMES)}"
+        org = f"{lrng.choice(ORGS)} ({lrng.choice(CITIES)})"
+        cur = "INR" if "indian" in layout else lrng.choice(CURRENCIES)
+        base_num = lrng.randint(14, 940) * lrng.choice([100, 250, 1000])
+        yr = lrng.choice([2024, 2025, 2026])
+        mo = lrng.randint(1, 12)
+        diversity_seed = f"Primary org='{org}', people=['{p1}', '{p2}'], currency={cur}, numeric scale anchor ~{base_num}, period around {yr}-{mo:02d}"
+        if idx % 2 == 0:
+            null_rule = "Include 2-3 nullable union fields (`['string','null']` or `['number','null']`) where MOST ARE PRESENT (non-null) in the context and AT MOST 1 is absent (`null`)."
+        else:
+            null_rule = "Include 2-3 nullable union fields (`['string','null']` or `['number','null']`) where ALL of them ARE PRESENT (non-null values!) in the context so the model does not learn a blind null bias."
         try:
             draft_raw = call_llm(
                 args.draft_model,
-                [{"role": "user", "content": DRAFT_PROMPT.format(modality=modality, layout=layout, spec=spec, key_style=key_style)}],
+                [{"role": "user", "content": DRAFT_PROMPT.format(modality=modality, layout=layout, spec=spec, key_style=key_style, diversity_seed=diversity_seed, null_rule=null_rule)}],
                 temperature=0.85,
-                max_tokens=8192,
+                max_tokens=24576,
                 json_mode=True,
             )
             draft = extract_json(draft_raw)

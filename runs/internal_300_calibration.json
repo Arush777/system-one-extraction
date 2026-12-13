@@ -1,0 +1,67 @@
+{
+  "Base_9B": {
+    "model": "Qwen/Qwen3.5-9B",
+    "val_acc": 73.89,
+    "text": 75.71,
+    "image": 77.58,
+    "payslips_33": 92.79,
+    "audio": 57.69,
+    "schema": 96.95,
+    "strict_ti": 13.27,
+    "overall_7": 78.16,
+    "est_e2e_s": 20.51,
+    "est_lb_score": 73.51
+  },
+  "r002_SFT": {
+    "model": "/ckpt/r002_qwen35_9b_sft/merged",
+    "val_acc": 75.96,
+    "text": 83.71,
+    "image": 77.95,
+    "payslips_33": 91.53,
+    "audio": 61.16,
+    "schema": 94.25,
+    "strict_ti": 8.5,
+    "overall_7": 76.06,
+    "est_e2e_s": 15.55,
+    "est_lb_score": 73.27
+  },
+  "r006c_LB72.86": {
+    "model": "/ckpt/r006c_linear_r4_base10/merged",
+    "val_acc": 78.77,
+    "text": 86.84,
+    "image": 80.98,
+    "payslips_33": 95.72,
+    "audio": 62.8,
+    "schema": 96.28,
+    "strict_ti": 10.97,
+    "overall_7": 78.33,
+    "est_e2e_s": 14.93,
+    "est_lb_score": 75.52
+  },
+  "r007d_TLCA": {
+    "model": "/ckpt/r007d_r7b_wise10/merged",
+    "val_acc": 77.7,
+    "text": 82.83,
+    "image": 80.2,
+    "payslips_33": 95.78,
+    "audio": 63.2,
+    "schema": 95.25,
+    "strict_ti": 10.96,
+    "overall_7": 77.39,
+    "est_e2e_s": 14.98,
+    "est_lb_score": 74.66
+  },
+  "r008_BalSFT": {
+    "model": "/ckpt/r008_sft_v4_balanced_9b/merged",
+    "val_acc": 79.46,
+    "text": 91.09,
+    "image": 81.54,
+    "payslips_33": 91.43,
+    "audio": 60.8,
+    "schema": 95.28,
+    "strict_ti": 19.61,
+    "overall_7": 79.11,
+    "est_e2e_s": 15.27,
+    "est_lb_score": 76.11
+  }
+}

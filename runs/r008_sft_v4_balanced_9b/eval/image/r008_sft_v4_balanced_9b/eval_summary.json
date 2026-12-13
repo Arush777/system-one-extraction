@@ -1,0 +1,430 @@
+{
+  "response_file": "/Users/ashoksharma/Conscious_Engines/system_one_extraction/runs/r008_sft_v4_balanced_9b/responses/response_r008_sft_v4_balanced_9b_image.jsonl",
+  "num_records": 70,
+  "model_ids": [
+    "/ckpt/r008_sft_v4_balanced_9b/merged"
+  ],
+  "data_quality": {
+    "json_parse_fail_count": 1,
+    "json_non_structured_root_count": 1,
+    "invalid_schema_input_count": 0,
+    "unknown_difficulty_count": 0,
+    "malformed_jsonl_line_count": 0
+  },
+  "summary": {
+    "overall": {
+      "n": 70,
+      "metrics": {
+        "json_parse_success": {
+          "mean": 0.9857142857142858,
+          "ci95_low": 0.9571428571428572,
+          "ci95_high": 1.0,
+          "metric_name": "JSON Parse Success"
+        },
+        "json_root_structured": {
+          "mean": 0.9857142857142858,
+          "ci95_low": 0.9571428571428572,
+          "ci95_high": 1.0,
+          "metric_name": "Structured JSON Root"
+        },
+        "schema_valid_input": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "metric_name": "Schema Valid Input"
+        },
+        "schema_compliance": {
+          "mean": 0.9428571428571428,
+          "ci95_low": 0.8857142857142857,
+          "ci95_high": 0.9857142857142858,
+          "metric_name": "JSON Pass Rate"
+        },
+        "leaf_value_em": {
+          "mean": 0.6213964055596709,
+          "ci95_low": 0.5517216358849012,
+          "ci95_high": 0.6799837917184856,
+          "metric_name": "Truth Score"
+        },
+        "value_token_f1": {
+          "mean": 0.6521459408987753,
+          "ci95_low": 0.5893470271644875,
+          "ci95_high": 0.7106510899027906,
+          "metric_name": "Faithfulness Score"
+        },
+        "hier_path_recall": {
+          "mean": 0.9389393939393939,
+          "ci95_low": 0.8791991341991342,
+          "ci95_high": 0.9844155844155844,
+          "metric_name": "Path Recall"
+        },
+        "path_set_f1": {
+          "mean": 0.9362448979591836,
+          "ci95_low": 0.8811428571428571,
+          "ci95_high": 0.9811428571428572,
+          "metric_name": "Structure Coverage"
+        },
+        "type_precision": {
+          "mean": 0.8664692450406736,
+          "ci95_low": 0.8068859711716854,
+          "ci95_high": 0.920586556300842,
+          "metric_name": "Type Safety"
+        },
+        "strict_json_em": {
+          "mean": 0.05714285714285714,
+          "ci95_low": 0.0,
+          "ci95_high": 0.11428571428571428,
+          "metric_name": "Perfect Response Rate"
+        }
+      },
+      "category_scores": {
+        "Long Context Extraction": {
+          "mean": 0.7374939134659467,
+          "ci95_low": 0.6895891555044994,
+          "ci95_high": 0.7837481459359766,
+          "category_name": "Long Context Extraction",
+          "components": [
+            "leaf_value_em",
+            "value_token_f1",
+            "hier_path_recall"
+          ]
+        },
+        "Complex Schema Handling": {
+          "mean": 0.9151904286190001,
+          "ci95_low": 0.8611688153116724,
+          "ci95_high": 0.9592235542235542,
+          "category_name": "Complex Schema Handling",
+          "components": [
+            "schema_compliance",
+            "path_set_f1",
+            "type_precision"
+          ]
+        },
+        "Multi-Context Linking": {
+          "mean": 0.6367711732292232,
+          "ci95_low": 0.5817719176347295,
+          "ci95_high": 0.6843657680817545,
+          "category_name": "Multi-Context Linking",
+          "components": [
+            "leaf_value_em",
+            "value_token_f1"
+          ]
+        },
+        "Output Contract Reliability": {
+          "mean": 0.9316802245373673,
+          "ci95_low": 0.8889043496186353,
+          "ci95_high": 0.9717920967920969,
+          "category_name": "Output Contract Reliability",
+          "components": [
+            "json_parse_success",
+            "schema_compliance",
+            "type_precision"
+          ]
+        },
+        "Strict Precision": {
+          "mean": 0.05714285714285714,
+          "ci95_low": 0.014285714285714285,
+          "ci95_high": 0.11428571428571428,
+          "category_name": "Strict Precision",
+          "components": [
+            "strict_json_em"
+          ]
+        }
+      }
+    },
+    "overall_weighted": {
+      "n": 70,
+      "metrics": {
+        "json_parse_success": {
+          "mean": 0.9850746268656716,
+          "ci95_low": 0.9552238805970149,
+          "ci95_high": 1.0,
+          "metric_name": "JSON Parse Success"
+        },
+        "json_root_structured": {
+          "mean": 0.9850746268656716,
+          "ci95_low": 0.9408866995073891,
+          "ci95_high": 1.0,
+          "metric_name": "Structured JSON Root"
+        },
+        "schema_valid_input": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "metric_name": "Schema Valid Input"
+        },
+        "schema_compliance": {
+          "mean": 0.9402985074626866,
+          "ci95_low": 0.8793969849246231,
+          "ci95_high": 0.9851485148514851,
+          "metric_name": "JSON Pass Rate"
+        },
+        "leaf_value_em": {
+          "mean": 0.6157858977475181,
+          "ci95_low": 0.5565107334909315,
+          "ci95_high": 0.6734721444010676,
+          "metric_name": "Truth Score"
+        },
+        "value_token_f1": {
+          "mean": 0.6469419934001787,
+          "ci95_low": 0.5930662796426344,
+          "ci95_high": 0.7020415143125766,
+          "metric_name": "Faithfulness Score"
+        },
+        "hier_path_recall": {
+          "mean": 0.9362053369516057,
+          "ci95_low": 0.8628078817733991,
+          "ci95_high": 0.9851485148514851,
+          "metric_name": "Path Recall"
+        },
+        "path_set_f1": {
+          "mean": 0.9333901918976546,
+          "ci95_low": 0.8725318246110325,
+          "ci95_high": 0.9822660098522168,
+          "metric_name": "Structure Coverage"
+        },
+        "type_precision": {
+          "mean": 0.8625748215300455,
+          "ci95_low": 0.7893633460135924,
+          "ci95_high": 0.9128054288945378,
+          "metric_name": "Type Safety"
+        },
+        "strict_json_em": {
+          "mean": 0.05472636815920398,
+          "ci95_low": 0.01,
+          "ci95_high": 0.10101010101010101,
+          "metric_name": "Perfect Response Rate"
+        }
+      },
+      "category_scores": {
+        "Long Context Extraction": {
+          "mean": 0.7329777426997675,
+          "ci95_low": 0.6747234917761438,
+          "ci95_high": 0.7854133130374431,
+          "category_name": "Long Context Extraction",
+          "components": [
+            "leaf_value_em",
+            "value_token_f1",
+            "hier_path_recall"
+          ]
+        },
+        "Complex Schema Handling": {
+          "mean": 0.9120878402967956,
+          "ci95_low": 0.8499843871055992,
+          "ci95_high": 0.9669068856313754,
+          "category_name": "Complex Schema Handling",
+          "components": [
+            "schema_compliance",
+            "path_set_f1",
+            "type_precision"
+          ]
+        },
+        "Multi-Context Linking": {
+          "mean": 0.6313639455738485,
+          "ci95_low": 0.5655419710809428,
+          "ci95_high": 0.6890136781428449,
+          "category_name": "Multi-Context Linking",
+          "components": [
+            "leaf_value_em",
+            "value_token_f1"
+          ]
+        },
+        "Output Contract Reliability": {
+          "mean": 0.9293159852861345,
+          "ci95_low": 0.871023856317974,
+          "ci95_high": 0.9691565449141206,
+          "category_name": "Output Contract Reliability",
+          "components": [
+            "json_parse_success",
+            "schema_compliance",
+            "type_precision"
+          ]
+        },
+        "Strict Precision": {
+          "mean": 0.05472636815920398,
+          "ci95_low": 0.00975609756097561,
+          "ci95_high": 0.115,
+          "category_name": "Strict Precision",
+          "components": [
+            "strict_json_em"
+          ]
+        }
+      },
+      "weighting": "schema_complexity",
+      "weight_field_priority": [
+        "schema_complexity",
+        "difficulty"
+      ],
+      "difficulty_weights": {
+        "easy": 1.0,
+        "medium": 2.0,
+        "hard": 3.0
+      }
+    }
+  },
+  "error_analysis": {
+    "top_missing_gt_paths": [
+      {
+        "path": "delivery_address",
+        "count": 2
+      },
+      {
+        "path": "deliveryAddress",
+        "count": 2
+      },
+      {
+        "path": "analysis.count_large_lines",
+        "count": 1
+      },
+      {
+        "path": "analysis.credit_days",
+        "count": 1
+      },
+      {
+        "path": "analysis.discount_total",
+        "count": 1
+      },
+      {
+        "path": "analysis.gst_total",
+        "count": 1
+      },
+      {
+        "path": "analysis.low_rate_line_count",
+        "count": 1
+      },
+      {
+        "path": "analysis.tax_on_18_percent_lines",
+        "count": 1
+      },
+      {
+        "path": "analysis.taxable_at_5_or_less",
+        "count": 1
+      },
+      {
+        "path": "analysis.taxable_at_top_rate",
+        "count": 1
+      },
+      {
+        "path": "consignee",
+        "count": 1
+      },
+      {
+        "path": "balances.closingBalance",
+        "count": 1
+      },
+      {
+        "path": "balances.totalDeposits",
+        "count": 1
+      },
+      {
+        "path": "bankName",
+        "count": 1
+      },
+      {
+        "path": "branchName",
+        "count": 1
+      },
+      {
+        "path": "computedFigures.atmWithdrawalTotal",
+        "count": 1
+      },
+      {
+        "path": "computedFigures.countLargeDebits",
+        "count": 1
+      },
+      {
+        "path": "computedFigures.dateOfLargestDebit",
+        "count": 1
+      },
+      {
+        "path": "computedFigures.firstMonthDebitTotal",
+        "count": 1
+      },
+      {
+        "path": "computedFigures.largestCredit",
+        "count": 1
+      }
+    ],
+    "top_missing_required_paths": [
+      {
+        "path": "analysis.count_large_lines",
+        "count": 1
+      },
+      {
+        "path": "analysis.credit_days",
+        "count": 1
+      },
+      {
+        "path": "analysis.discount_total",
+        "count": 1
+      },
+      {
+        "path": "analysis.gst_total",
+        "count": 1
+      },
+      {
+        "path": "analysis.low_rate_line_count",
+        "count": 1
+      },
+      {
+        "path": "analysis.tax_on_18_percent_lines",
+        "count": 1
+      },
+      {
+        "path": "analysis.taxable_at_5_or_less",
+        "count": 1
+      },
+      {
+        "path": "analysis.taxable_at_top_rate",
+        "count": 1
+      },
+      {
+        "path": "bankName",
+        "count": 1
+      },
+      {
+        "path": "branchName",
+        "count": 1
+      },
+      {
+        "path": "computedFigures",
+        "count": 1
+      },
+      {
+        "path": "computedFigures.atmWithdrawalTotal",
+        "count": 1
+      },
+      {
+        "path": "computedFigures.firstMonthDebitTotal",
+        "count": 1
+      },
+      {
+        "path": "computedFigures.transactions10kOrMore",
+        "count": 1
+      },
+      {
+        "path": "computedFigures.dateOfLargestDebit",
+        "count": 1
+      },
+      {
+        "path": "computedFigures.countLargeDebits",
+        "count": 1
+      },
+      {
+        "path": "computedFigures.lowestBalance",
+        "count": 1
+      },
+      {
+        "path": "computedFigures.lowestBalanceDate",
+        "count": 1
+      },
+      {
+        "path": "computedFigures.largestCredit",
+        "count": 1
+      },
+      {
+        "path": "balances",
+        "count": 1
+      }
+    ]
+  }
+}

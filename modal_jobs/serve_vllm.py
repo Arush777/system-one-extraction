@@ -36,7 +36,8 @@ image = (
 )
 hf_cache = modal.Volume.from_name("s1-hf-cache", create_if_missing=True)
 ckpts = modal.Volume.from_name("s1-checkpoints", create_if_missing=True)
-app = modal.App("s1-serve")
+SERVE_APP_NAME = os.environ.get("SERVE_APP_NAME", "s1-serve")
+app = modal.App(SERVE_APP_NAME)
 
 
 @app.function(
